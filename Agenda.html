@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda de Banquetes — Firestore (Tiempo real + Menú desplegable)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary-clr: #00e676;
+      --bg1: #0f2027;
+      --bg2: #203a43;
+      --bg3: #2c5364;
+      --glass: rgba(255, 255, 255, .1);
+      --glass-b: rgba(255, 255, 255, .2);
+      --shadow: 0 8px 32px rgba(0, 0, 0, .2);
+      --r: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, Arial
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      color: #fff;
+      min-height: 100vh
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08)
+    }
+
+    .hamburger {
+      font-size: 24px;
+      cursor: pointer;
+      background: var(--primary-clr);
+      color: #0b1a1f;
+      border: none;
+      border-radius: 12px;
+      width: 44px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow)
+    }
+
+    .title {
+      font-weight: 700
+    }
+
+    .spacer {
+      flex: 1
+    }
+
+    /* Header user chip */
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .10);
+      border: 1px solid rgba(255, 255, 255, .18);
+      box-shadow: var(--shadow);
+      max-width: 60vw;
+    }
+
+    .user-chip img,
+    .user-chip .initials {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      display: block;
+    }
+
+    .user-chip img {
+      object-fit: cover
+    }
+
+    .user-chip .initials {
+      display: none;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: .3px;
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      color: #04101e;
+    }
+
+    .user-chip .name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 14px
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 18px auto;
+      padding: 0 16px
+    }
+
+    .panel {
+      background: var(--glass);
+      border: 1px solid var(--glass-b);
+      backdrop-filter: blur(10px);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 16px
+    }
+
+    /* Menú desplegable (sidebar) */
+    .menu-container {
+      position: fixed;
+      left: -260px;
+      top: 0;
+      height: 100%;
+      width: 260px;
+      background: linear-gradient(180deg, rgb(16 11 11), rgba(255, 255, 255, .05));
+      transition: left .28s ease;
+      z-index: 1000;
+      box-shadow: 4px 0 24px rgba(0, 0, 0, .25);
+      border-right: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 0 16px 16px 0
+    }
+
+    .menu-container.open {
+      left: 0
+    }
+
+    .sidebar {
+      padding: 18px;
+      color: #fff;
+      height: 100%;
+      display: flex;
+      flex-direction: column
+    }
+
+    .sidebar .profile {
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px
+    }
+
+    .sidebar .profile img {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+      border: 1px solid rgba(255, 255, 255, .2);
+      display: block;
+    }
+
+    /* Iniciales (fallback si no carga imagen) */
+    .sb-initials {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      display: none;
+      place-items: center;
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      color: #04101e;
+      font-weight: 800;
+      font-size: 28px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+    }
+
+    .sidebar .profile h3 {
+      margin: 8px 0 0 0
+    }
+
+    .sidebar a {
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin: 4px 0;
+      display: block;
+      transition: background .2s
+    }
+
+    .sidebar a:hover {
+      background: rgba(255, 255, 255, .12)
+    }
+
+    .scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .65);
+      /* más oscuro al abrir */
+      backdrop-filter: blur(1px);
+      display: none;
+      z-index: 900
+    }
+
+    .scrim.show {
+      display: block
+    }
+
+    .month {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.2rem;
+      margin: 10px 0
+    }
+
+    .weekdays,
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      text-align: center
+    }
+
+    .day,
+    .weekdays div {
+      padding: 12px 0;
+      border-radius: 8px
+    }
+
+    .day {
+      background: rgba(255, 255, 255, .05);
+      cursor: pointer;
+      transition: .3s
+    }
+
+    .day:hover {
+      background: var(--primary-clr);
+      color: #0b1a1f;
+      transform: scale(1.05)
+    }
+
+    .day.today {
+      background: var(--primary-clr);
+      color: #0b1a1f;
+      font-weight: 700
+    }
+
+    .goto-container {
+      display: flex;
+      align-items: center;
+      margin-top: 15px;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0 6px 0
+    }
+
+    .filters select,
+    .filters input {
+      background: #242627ab;
+      border: 1px solid rgba(255, 255, 255, .2);
+      color: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      outline: none
+    }
+
+    .add-event {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px
+    }
+
+    .add-event input,
+    .add-event select,
+    .add-event textarea {
+      width: 100%;
+      padding: 10px;
+      background: #242627ab;
+      border: 1px solid rgb(185 162 73 / 60%);
+      border-radius: 8px;
+      color: #ffffff
+    }
+
+    .add-event textarea {
+      grid-column: 1/-1;
+      min-height: 70px
+    }
+
+    .add-event .full {
+      grid-column: 1/-1
+    }
+
+    .btn {
+      background: var(--primary-clr);
+      color: #0b1a1f;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    .events {
+      margin-top: 20px
+    }
+
+    .event {
+      background: rgba(0, 230, 118, .1);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(255, 255, 255, .15)
+    }
+
+    .event .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .12);
+      border: 1px solid rgba(255, 255, 255, .15);
+      margin-right: 6px
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Menú desplegable -->
+  <div class="menu-container" id="sidebar" aria-hidden="true">
+    <div class="sidebar">
+      <div class="profile">
+        <img id="profileImage" src="imagen/usuario.png" alt="Usuario">
+        <div id="profileInitials" class="sb-initials" aria-hidden="true">US</div>
+        <h3 id="user-name">Usuario</h3>
+        <p id="user-email" style="opacity:.8"></p>
+      </div>
+      <a href="Agenda.html">Agenda</a>
+      <a href="Inventario.html">Listas Y inventario</a>
+      <a href="Recetas.html">Recetas Y Menús</a>
+      <a href="configuracion.html">Configuración</a>
+      <!-- <a href="sugerir.html">Sugerencias</a> -->
+    </div>
+  </div>
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+  <header>
+    <button class="hamburger" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <div class="title">Agenda Los Gonzales</div>
+    <div class="spacer"></div>
+    <!-- Header user chip -->
+    <div class="user-chip" id="userChip" title="Cuenta">
+      <img id="topAvatar" src="imagen/usuario.png" alt="" />
+      <span id="topInitials" class="initials" aria-hidden="true"></span>
+      <span id="topName" class="name">Usuario</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="panel">
+      <div class="month">
+        <button class="btn" onclick="prevMonth()">&larr;</button>
+        <div id="currentMonth">Mes Año</div>
+        <button class="btn" onclick="nextMonth()">&rarr;</button>
+      </div>
+
+      <div class="weekdays">
+        <div>Dom</div>
+        <div>Lun</div>
+        <div>Mar</div>
+        <div>Mié</div>
+        <div>Jue</div>
+        <div>Vie</div>
+        <div>Sáb</div>
+      </div>
+      <div class="days" id="calendarDays"></div>
+
+      <div class="goto-container">
+        <input id="dateInput" placeholder="mm/yyyy"
+          style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#fff;padding:10px;border-radius:10px">
+        <button class="btn" onclick="gotoDate()">Ir</button>
+        <button class="btn" onclick="goToToday()">Hoy</button>
+      </div>
+
+      <div class="filters">
+        <input id="search" placeholder="Buscar: cliente, lugar, menú..." oninput="renderEventsFromCache()">
+        <select id="filterType" onchange="renderEventsFromCache()">
+          <option value="todos">Todos los tipos</option>
+          <option>Boda</option>
+          <option>XV Años</option>
+          <option>Empresarial</option>
+          <option>Cumpleaños</option>
+        </select>
+        <select id="filterStatus" onchange="renderEventsFromCache()">
+          <option value="todos">Todos los estados</option>
+          <option>Reservado</option>
+          <option>Confirmado</option>
+          <option>Pagado</option>
+        </select>
+      </div>
+
+      <div class="add-event">
+        <input id="evTitle" placeholder="Cliente / Nombre del evento" class="full">
+        <input id="evDate" type="date" title="Fecha">
+        <input id="evFrom" placeholder="Inicio (hh:mm)">
+        <input id="evTo" placeholder="Fin (hh:mm)">
+        <input id="evGuests" type="number" placeholder="Invitados (número)">
+        <input id="evPlace" placeholder="Lugar / Salón">
+        <select id="evType">
+          <option>Boda</option>
+          <option>XV Años</option>
+          <option>Empresarial</option>
+          <option>Cumpleaños</option>
+        </select>
+        <select id="evStatus">
+          <option>Reservado</option>
+          <option>Confirmado</option>
+          <option>Pagado</option>
+        </select>
+        <input id="evMenu" placeholder="Menú (ej. Buffet regional)">
+        <textarea id="evNotes" placeholder="Notas (montaje, música, requerimientos)"></textarea>
+        <input id="evId" type="hidden">
+        <button class="btn full" onclick="addEvent()">Agregar/Guardar evento</button>
+      </div>
+
+      <div class="events" id="eventsContainer"></div>
+    </div>
+  </div>
+
+  <!-- Firebase (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
+  <script>
+    // Config existente
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-uvCMFljC55JSGkMAduYtsBGBS3UM5oU",
+      authDomain: "anumbis-88e86.firebaseapp.com",
+      databaseURL: "https://anumbis-88e86-default-rtdb.firebaseio.com",
+      projectId: "anumbis-88e86",
+      storageBucket: "anumbis-88e86.firebasestorage.app",
+      messagingSenderId: "922274114659",
+      appId: "1:922274114659:web:e9bc734e24239e54d69c56",
+      measurementId: "G-K3SHK9BWM2"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    // === Util: iniciales ===
+    function getInitials(name) {
+      const initials = (String(name || 'U').trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('') || 'U').toUpperCase();
+      return initials;
+    }
+
+    // === Sidebar/Header: sincroniza nombre/correo/foto + Fallback iniciales ===
+    const sidebarImg = document.getElementById('profileImage');
+    const sidebarInits = document.getElementById('profileInitials');
+    const sidebarName = document.getElementById('user-name');
+    const sidebarEmail = document.getElementById('user-email');
+
+    const topAvatar = document.getElementById('topAvatar');
+    const topInitials = document.getElementById('topInitials');
+    const topName = document.getElementById('topName');
+
+    function showSidebarInitials(name) {
+      if (sidebarImg) { sidebarImg.style.display = 'none'; }
+      if (sidebarInits) {
+        sidebarInits.textContent = getInitials(name);
+        sidebarInits.style.display = 'grid';
+      }
+    }
+    function showSidebarImage(url, name) {
+      if (sidebarImg) {
+        sidebarImg.style.display = 'block';
+        sidebarImg.src = url || 'imagen/usuario.png';
+        sidebarImg.onerror = function () { showSidebarInitials(name); };
+      }
+      if (sidebarInits) { sidebarInits.style.display = 'none'; }
+    }
+
+    function showTopInitials(name) {
+      if (topAvatar) { topAvatar.style.display = 'none'; }
+      if (topInitials) {
+        topInitials.textContent = getInitials(name);
+        topInitials.style.display = 'grid';
+      }
+    }
+    function showTopImage(url, name) {
+      if (topAvatar) {
+        topAvatar.style.display = 'block';
+        topAvatar.src = url || 'imagen/usuario.png';
+        topAvatar.onerror = function () { showTopInitials(name); };
+      }
+      if (topInitials) { topInitials.style.display = 'none'; }
+    }
+
+    function applyUserUI(info = {}) {
+      const name = (info.nombre || info.displayName || 'Usuario') || 'Usuario';
+      const mail = (info.correo || info.email || '') || '';
+      const pic = (info.foto || info.photoURL || '') || '';
+
+      if (sidebarName) sidebarName.textContent = String(name);
+      if (sidebarEmail) sidebarEmail.textContent = String(mail);
+      if (topName) topName.textContent = String(name);
+
+      if (pic) {
+        showSidebarImage(pic, name);
+        showTopImage(pic, name);
+      } else {
+        showSidebarInitials(name);
+        showTopInitials(name);
+      }
+    }
+
+    let unsubscribeProfile = null;
+    auth.onAuthStateChanged(function (user) {
+      if (typeof unsubscribeProfile === 'function') { try { unsubscribeProfile(); } catch (e) { } unsubscribeProfile = null; }
+
+      if (user) {
+        applyUserUI({ displayName: user.displayName, email: user.email, photoURL: user.photoURL });
+
+        const uid = user.uid;
+        unsubscribeProfile = db.collection('usuarios').doc(uid).onSnapshot(function (snap) {
+          if (snap.exists) {
+            const d = snap.data() || {};
+            applyUserUI({
+              nombre: d.nombre, correo: d.correo, foto: d.foto,
+              displayName: user.displayName, email: user.email, photoURL: user.photoURL
+            });
+          }
+        }, function (err) { console.error('onSnapshot perfil error', err); });
+
+        try { renderCalendar(); } catch (e) { console.warn('renderCalendar deferred', e); }
+      } else {
+        let u = null;
+        try { u = JSON.parse(localStorage.getItem('user') || 'null'); } catch (e) { }
+        if (u && u.uid) {
+          applyUserUI({ nombre: u.nombre, correo: u.correo, foto: u.foto });
+        } else {
+          applyUserUI({ nombre: 'Invitado', correo: '', foto: '' });
+        }
+      }
+    });
+
+    // === Eventos por usuario: referencias ===
+    function userEventosRef() {
+      const u = auth.currentUser;
+      if (!u) return null;
+      return db.collection('usuarios').doc(u.uid).collection('eventos');
+    }
+
+    // Menú desplegable (unificado)
+    const sidebar = document.getElementById('sidebar');
+    const scrim = document.getElementById('scrim');
+    const menuBtn = document.getElementById('menuBtn');
+    function openMenu() {
+      sidebar.classList.add('open');
+      sidebar.setAttribute('aria-hidden', 'false');
+      scrim.classList.add('show');
+      scrim.setAttribute('aria-hidden', 'false');
+      menuBtn.textContent = '✕';
+      menuBtn.setAttribute('aria-label', 'Cerrar menú');
+      menuBtn.setAttribute('aria-expanded', 'true');
+    }
+    function closeMenu() {
+      sidebar.classList.remove('open');
+      sidebar.setAttribute('aria-hidden', 'true');
+      scrim.classList.remove('show');
+      scrim.setAttribute('aria-hidden', 'true');
+      menuBtn.textContent = '☰';
+      menuBtn.setAttribute('aria-label', 'Abrir menú');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+    function toggleMenu() { sidebar.classList.contains('open') ? closeMenu() : openMenu(); }
+    // inicia oculto
+    closeMenu();
+    menuBtn.addEventListener('click', toggleMenu);
+    scrim.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+    // Calendario + tiempo real
+    const currentMonth = document.getElementById('currentMonth');
+    const calendarDays = document.getElementById('calendarDays');
+    let today = new Date();
+    let month = today.getMonth();
+    let year = today.getFullYear();
+    let activeDay = today.getDate();
+    const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+    let monthlyCache = [];
+    let unsubscribe = null;
+
+    function renderCalendar() {
+      const firstDay = new Date(year, month, 1).getDay();
+      const lastDate = new Date(year, month + 1, 0).getDate();
+      currentMonth.textContent = months[month] + ' ' + year;
+
+      calendarDays.innerHTML = "";
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'day'; empty.style.visibility = 'hidden'; calendarDays.appendChild(empty);
+      }
+      for (let i = 1; i <= lastDate; i++) {
+        const d = document.createElement('div');
+        d.className = 'day'; d.textContent = i;
+        if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) d.classList.add('today');
+        d.addEventListener('click', () => { activeDay = i; renderEventsFromCache(); });
+        calendarDays.appendChild(d);
+      }
+      attachMonthlyListener();
+    }
+
+    function attachMonthlyListener() {
+      if (unsubscribe) try { unsubscribe(); } catch (e) { }
+      const col = userEventosRef();
+      if (!col) { monthlyCache = []; renderEventsFromCache(); return; }
+      unsubscribe = col.where('year', '==', year).where('month', '==', month)
+        .onSnapshot((snap) => {
+          monthlyCache = snap.docs.map(d => { const o = d.data(); o.id = d.id; return o; });
+          renderEventsFromCache();
+        }, (err) => console.error('onSnapshot error', err));
+    }
+
+    function formatTime(t) { return t && t.length === 5 ? t : ''; }
+
+    async function addEvent() {
+      const id = document.getElementById('evId').value || Date.now().toString();
+      const chosen = document.getElementById('evDate').value || (year + '-' + String(month + 1).padStart(2, '0') + '-' + String(activeDay).padStart(2, '0'));
+      const dt = new Date(chosen);
+      const e = {
+        id, day: dt.getDate(), month, year,
+        title: document.getElementById('evTitle').value.trim(),
+        from: formatTime(document.getElementById('evFrom').value.trim()),
+        to: formatTime(document.getElementById('evTo').value.trim()),
+        guests: parseInt(document.getElementById('evGuests').value || '0'),
+        place: document.getElementById('evPlace').value.trim(),
+        type: document.getElementById('evType').value,
+        status: document.getElementById('evStatus').value,
+        menu: document.getElementById('evMenu').value.trim(),
+        notes: document.getElementById('evNotes').value.trim()
+      };
+      if (!e.title) { alert('Ingresa el cliente / nombre del evento'); return; }
+      const _col = userEventosRef(); if (!_col) { alert('Inicia sesión para guardar'); return; }
+      e.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+      if (!document.getElementById('evId').value) { e.createdAt = e.updatedAt; }
+      await _col.doc(id).set(e, { merge: true });
+      clearForm(); // onSnapshot repinta
+    }
+
+    function clearForm() {
+      ['evId', 'evTitle', 'evFrom', 'evTo', 'evGuests', 'evPlace', 'evMenu', 'evNotes'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('evType').value = 'Boda';
+      document.getElementById('evStatus').value = 'Reservado';
+      document.getElementById('evDate').value = '';
+    }
+
+    async function editEvent(id) {
+      const _col_get = userEventosRef(); if (!_col_get) { alert('Inicia sesión'); return; } const snap = await _col_get.doc(id).get();
+      if (!snap.exists) return;
+      const e = snap.data();
+      document.getElementById('evId').value = e.id;
+      document.getElementById('evTitle').value = e.title || '';
+      document.getElementById('evDate').value = `${e.year}-${String(e.month + 1).padStart(2, '0')}-${String(e.day).padStart(2, '0')}`;
+      document.getElementById('evFrom').value = e.from || '';
+      document.getElementById('evTo').value = e.to || '';
+      document.getElementById('evGuests').value = e.guests || '';
+      document.getElementById('evPlace').value = e.place || '';
+      document.getElementById('evType').value = e.type || 'Boda';
+      document.getElementById('evStatus').value = e.status || 'Reservado';
+      document.getElementById('evMenu').value = e.menu || '';
+      document.getElementById('evNotes').value = e.notes || '';
+      alert('Edita y pulsa "Agregar/Guardar evento"');
+    }
+
+    function goToInventario(id) {
+      try { localStorage.setItem('gb_open_event', id); } catch (e) { }
+      window.location.href = 'Inventario.html?event=' + encodeURIComponent(id);
+    }
+
+    async function delEvent(id) {
+      if (!confirm('¿Eliminar este evento?')) return;
+      const _col_del = userEventosRef(); if (!_col_del) { alert('Inicia sesión'); return; } await _col_del.doc(id).delete();
+    }
+
+    function renderEventsFromCache() {
+      const q = (document.getElementById('search').value || '').toLowerCase();
+      const t = document.getElementById('filterType').value;
+      const s = document.getElementById('filterStatus').value;
+      const list = monthlyCache
+        .filter(e => e.day === activeDay)
+        .filter(e => (t === 'todos' || e.type === t))
+        .filter(e => (s === 'todos' || e.status === s))
+        .filter(e => (q === '' || (e.title + ' ' + (e.place || '') + ' ' + (e.menu || '')).toLowerCase().includes(q)))
+        .sort((a, b) => (a.from || '').localeCompare(b.from || ''));
+
+      const container = document.getElementById('eventsContainer');
+      container.innerHTML = '';
+
+      if (!list.length) {
+        container.innerHTML = "<div class='event'>No hay eventos.</div>";
+        return;
+      }
+
+      list.forEach(event => {
+        const div = document.createElement('div');
+        div.className = 'event';
+        div.innerHTML = `
+        <div class="row">
+          <div>
+            <h4>${event.title}</h4>
+            <small>${String(event.day).padStart(2, '0')} de ${months[event.month]} ${event.year} — ${event.from || '—'} a ${event.to || '—'}</small>
+            <div style="margin-top:6px">
+              <span class="pill">${event.type}</span>
+              <span class="pill">${event.status}</span>
+              <span class="pill">Inv: ${event.guests || 0}</span>
+              ${event.place ? '<span class="pill">' + event.place + '</span>' : ''}
+              ${event.menu ? '<span class="pill">Menú: ' + event.menu + '</span>' : ''}
+            </div>
+            ${event.notes ? '<p style="margin-top:6px;opacity:.85">' + event.notes + '</p>' : ''}
+          </div>
+          <div>
+            <button class="btn" onclick="editEvent('${event.id}')">Editar</button>
+            <button class="btn" onclick="goToInventario('${event.id}')">Compras/Inventario</button>
+            <button class="btn" onclick="delEvent('${event.id}')" style="background:#ff7675">Eliminar</button>
+          </div>
+        </div>`;
+        container.appendChild(div);
+      });
+    }
+
+    function prevMonth() {
+      month--; if (month < 0) { month = 11; year--; }
+      renderCalendar();
+    }
+    function nextMonth() {
+      month++; if (month > 11) { month = 0; year++; }
+      renderCalendar();
+    }
+    function goToToday() {
+      today = new Date();
+      month = today.getMonth();
+      year = today.getFullYear();
+      activeDay = today.getDate();
+      renderCalendar();
+    }
+    function gotoDate() {
+      const val = (document.getElementById('dateInput').value || '').trim(); // mm/yyyy
+      const m = val.split('/');
+      if (m.length === 2) {
+        const mm = parseInt(m[0], 10) - 1;
+        const yy = parseInt(m[1], 10);
+        if (!isNaN(mm) && !isNaN(yy) && mm >= 0 && mm < 12) {
+          month = mm; year = yy; renderCalendar();
+        }
+      }
+    }
+
+
+
+
+
+
+  </script>
+</body>
+
+</html>

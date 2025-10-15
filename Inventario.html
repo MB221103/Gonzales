@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eventos & Lista de Compras — Gonzales Banquetes</title>
+    <meta name="theme-color" content="#22c55e" />
+    <style>
+        :root {
+            --brand1: #0ea5e9;
+            --brand2: #22c55e;
+            --bg: #0b1220;
+            --panel: #0f172a;
+            --panel2: #0b1328;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --line: #1f2937;
+            --white: #fff;
+            --shadow: 0 8px 28px rgba(2, 6, 23, .45);
+            --ring: 0 0 0 3px rgba(34, 197, 94, .25), 0 8px 28px rgba(2, 6, 23, .35);
+            --tableRow: #0e1a30;
+            --tableRowAlt: #0d1628;
+            --tableHead: #0c1730;
+            --success: #16a34a;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --turkey: #10545f --grender:#354357;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            color: var(--text);
+            background:
+                radial-gradient(900px 500px at 0% 0%, rgba(14, 165, 233, .12), transparent 60%),
+                radial-gradient(700px 400px at 100% 0%, rgba(34, 197, 94, .10), transparent 60%),
+                linear-gradient(180deg, #020617, #0b1220);
+            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        /* Header (unificado) */
+        header {
+            /* position: sticky; */
+            top: 0;
+            z-index: 1100;
+            background: linear-gradient(180deg, rgba(2, 6, 23, .9), rgba(2, 6, 23, .7));
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+        }
+
+        .menu-btn {
+            cursor: pointer;
+            user-select: none;
+            font-size: 20px;
+            padding: 4px 8px;
+            border-radius: 8px
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, .06)
+        }
+
+        .app-title {
+            margin: 0;
+            font-size: 16px;
+            letter-spacing: .3px;
+            opacity: .9
+        }
+
+        .spacer {
+            flex: 1
+        }
+
+        /* User chip */
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            max-width: 60vw;
+        }
+
+        .user-chip img,
+        .user-chip .initials {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            display: block;
+        }
+
+        .user-chip img {
+            object-fit: cover
+        }
+
+        .user-chip .initials {
+            display: none;
+            place-items: center;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: .3px;
+            background: linear-gradient(90deg, var(--brand1), var(--brand2));
+            color: #04101e;
+        }
+
+        .user-chip .name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 14px
+        }
+
+        /* Sidebar (unificado) */
+        .menu-container#sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, rgb(16 11 11), rgba(255, 255, 255, .05));
+            color: white;
+            position: fixed;
+            left: -260px;
+            top: 0;
+            height: 100%;
+            z-index: 1001;
+            transition: left .3s ease;
+            border-right: 1px solid var(--line);
+            border-radius: 0 15px 15px 0;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, .25);
+        }
+
+        .menu-container#sidebar.open {
+            left: 0
+        }
+
+        .sidebar {
+            padding: 20px;
+            text-align: center
+        }
+
+        .sidebar .avatar-big {
+            position: relative;
+            width: 92px;
+            height: 92px;
+            margin: 0 auto 10px auto
+        }
+
+        .sidebar img {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 6px 16px rgba(2, 6, 23, .55);
+            border: 1px solid var(--line);
+            display: block;
+        }
+
+        .sb-initials {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            display: none;
+            place-items: center;
+            background: linear-gradient(90deg, var(--brand1), var(--brand2));
+            color: #04101e;
+            font-weight: 800;
+            font-size: 28px;
+            border: 1px solid var(--line);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, .55);
+        }
+
+        .sidebar h3,
+        .sidebar p {
+            margin: 6px 0
+        }
+
+        .sidebar p {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .sidebar a {
+            color: white;
+            display: block;
+            margin: 12px 0;
+            text-decoration: none;
+            transition: padding-left .25s ease;
+            font-weight: 500
+        }
+
+        .sidebar a:hover {
+            padding-left: 10px
+        }
+
+        /* Scrim del menú (oscuro) */
+        .scrim {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .65);
+            backdrop-filter: blur(1px);
+            display: none;
+            z-index: 1000;
+        }
+
+        .scrim.show {
+            display: block;
+        }
+
+        /* ===== Nuevo diseño "genial" para contenedores e inputs ===== */
+        main.container {
+            max-width: 1200px;
+            margin: 22px auto;
+            padding: 0 16px
+        }
+
+        .card {
+            position: relative;
+            background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .02));
+            border: 1px solid var(--white);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: 18px;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: 20px;
+            padding: 1px;
+            background: linear-gradient(120deg, rgba(14, 165, 233, .35), rgba(34, 197, 94, .35));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .card h3 {
+            margin: 0 0 8px 0;
+            letter-spacing: .2px
+        }
+
+        .hd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--line);
+            font-size: .8rem
+        }
+
+        /* Campos e inputs modernizados */
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        @media (max-width:700px) {
+            .grid2 {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .field {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: linear-gradient(180deg, rgba(15, 23, 42, .6), rgba(15, 23, 42, .4));
+            border: 1px solid var(--turkey);
+            border-radius: 14px;
+            padding: 10px 12px 12px 12px;
+            transition: box-shadow .2s ease, border-color .2s ease, transform .08s ease;
+        }
+
+        .field:hover {
+            border-color: #2a3b54
+        }
+
+        .field:focus-within {
+            box-shadow: var(--ring);
+            border-color: #2563eb;
+            transform: translateY(-1px)
+        }
+
+        .label {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: .2px
+        }
+
+        .control {
+            position: relative;
+            display: flex;
+            align-items: center
+        }
+
+        .control .icon {
+            width: 18px;
+            height: 18px;
+            position: absolute;
+            left: 8px;
+            opacity: .8
+        }
+
+        .input,
+        .select,
+        .textarea {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: #354357;
+            color: var(--text);
+            padding: 8px 10px;
+            font-size: 17px;
+        }
+
+        .with-icon {
+            padding-left: 30px
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        /* Botones */
+        .btn {
+            background: linear-gradient(90deg, var(--brand2), #10b981);
+            border: 1px solid #194a2d;
+            color: #04101e;
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+        }
+
+        .btn:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px)
+        }
+
+        .btn.alt {
+            background: linear-gradient(90deg, #60a5fa, #22d3ee);
+            border-color: #1e3a8a;
+            color: #04101e
+        }
+
+        .btn.warn {
+            background: linear-gradient(90deg, #f97316, #ef4444);
+            border-color: #7f1d1d;
+            color: #fff
+        }
+
+        .btn.gray {
+            background: linear-gradient(90deg, #64748b, #94a3b8);
+            border-color: #475569;
+            color: #04101e
+        }
+
+        .btn.muted {
+            background: linear-gradient(90deg, #475569, #334155);
+            color: #e2e8f0;
+            border-color: #1f2937
+        }
+
+        /* KPIs */
+        .kpi {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px
+        }
+
+        @media (max-width:900px) {
+            .kpi {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        .kpi .item {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .03));
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        /* Tabs refinadas */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin: 12px 0
+        }
+
+        .tab {
+            background: rgba(255, 255, 255, .06);
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 8px 12px;
+            cursor: pointer
+        }
+
+        .tab.active {
+            background: linear-gradient(90deg, var(--brand1), var(--brand2));
+            color: #04101e;
+            border-color: transparent;
+        }
+
+        /* Tabla (oscura, con hover y cabezal pegajoso) */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 6px;
+            color: var(--text)
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            background: linear-gradient(180deg, var(--tableHead), #0c1426);
+            border-bottom: 1px solid #132033;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600
+        }
+
+        tbody td {
+            padding: 10px;
+            border-bottom: 1px solid #0f223c;
+            background: var(--tableRow)
+        }
+
+        tbody tr:nth-child(2n) td {
+            background: var(--tableRowAlt)
+        }
+
+        tbody tr:hover td {
+            background: #0f2240
+        }
+
+        tbody td[contenteditable="true"] {
+            outline: none;
+            border-radius: 8px
+        }
+
+        tbody td[contenteditable="true"]:focus {
+            box-shadow: var(--ring);
+            background: #0f2446
+        }
+
+        /* Badges */
+        .tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 4px 8px;
+            margin: 2px;
+            font-size: 12px
+        }
+
+        .badge-urgent-yes {
+            background: rgba(239, 68, 68, .15);
+            color: #fecaca;
+            border: 1px solid #7f1d1d;
+        }
+
+        .badge-urgent-no {
+            background: rgba(255, 255, 255, .06);
+            color: #e2e8f0;
+            border: 1px solid var(--line);
+        }
+
+        /* Utils */
+        .loading {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #334155;
+            border-top-color: #22c55e;
+            border-radius: 50%;
+            animation: spin .8s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+
+    <!-- Firebase (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+    <!-- Header unificado -->
+    <header>
+        <span class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</span>
+        <h1 class="app-title">Eventos & Lista de Compras</h1>
+        <div class="spacer"></div>
+        <div class="user-chip" id="userChip" title="Cuenta">
+            <img id="topAvatar" src="imagen/usuario.png" alt="" />
+            <span id="topInitials" class="initials" aria-hidden="true"></span>
+            <span id="topName" class="name">Usuario</span>
+        </div>
+    </header>
+
+    <!-- Sidebar unificado (oculto por defecto) -->
+    <nav class="menu-container" id="sidebar" aria-hidden="true">
+        <div class="sidebar">
+            <div class="avatar-big">
+                <img id="profileImage" src="imagen/usuario.png" alt="Usuario" />
+                <div id="profileInitials" class="sb-initials" aria-hidden="true">US</div>
+            </div>
+            <h3 id="user-name">Nombre del Usuario</h3>
+            <p id="user-email">Correo del Usuario</p>
+            <a href="Agenda.html">Agenda</a>
+            <a href="Inventario.html">Listas Y inventario</a>
+            <a href="Recetas.html">Recetas Y Menús</a>
+            <a href="configuracion.html">Configuración</a>
+            <!-- <a href="sugerir.html">Sugerencias</a> -->
+        </div>
+    </nav>
+    <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+    <!-- Contenido -->
+    <main class="container">
+        <div class="tabs">
+            <button class="tab active" id="tabEventos">Eventos</button>
+            <button class="tab" id="tabCompras">Lista de Compras</button>
+            <button class="tab" id="tabInventario">Inventario</button>
+        </div>
+
+        <!-- PANE EVENTOS -->
+        <section id="paneEventos">
+            <div class="card">
+                <div class="hd">
+                    <h3>Detalle del evento</h3>
+                    <span class="pill">Editor</span>
+                </div>
+                <div class="grid2">
+                    <div class="field">
+                        <span class="label">Fecha</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M7 11h5v5H7z"></path>
+                                <path
+                                    d="M19 4h-1V2h-2v2H8V2H6v2H5a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3Zm1 14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9h16Z">
+                                </path>
+                            </svg>
+                            <input id="d_date" disabled class="input with-icon" placeholder="">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <span class="label">Cliente</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5Z">
+                                </path>
+                            </svg>
+                            <input id="d_client" class="input with-icon" placeholder="Nombre del cliente">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <span class="label">Tipo</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2 2 7l10 5 10-5Zm0 7L2 4v13h20V4Z" />
+                            </svg>
+                            <select id="d_type" class="input select with-icon">
+                                <option>Boda</option>
+                                <option>XV Años</option>
+                                <option>Empresarial</option>
+                                <option>Cumpleaños</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <span class="label">Invitados</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm0 2c-2.67 0-8 1.33-8 4v3h8v-3a8.6 8.6 0 0 1 1-4Zm8 0c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5Z">
+                                </path>
+                            </svg>
+                            <input id="d_guests" type="number" class="input with-icon" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="field" style="margin-top:8px">
+                    <span class="label">Notas</span>
+                    <div class="control">
+                        <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M4 21h14l3-3V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v17a1 1 0 0 0 1 1Zm13-5h3l-3 3Z" />
+                        </svg>
+                        <textarea id="d_notes" class="input textarea with-icon" rows="3"
+                            placeholder="Detalles, requerimientos, etc."></textarea>
+                    </div>
+                </div>
+                <div class="row" style="margin-top:10px">
+                    <button class="btn" id="btnSaveEvent">Guardar</button>
+                    <button class="btn warn" id="btnRemoveEvent">Eliminar</button>
+                    <button class="btn alt" id="btnGoToList">Generar lista de compras</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="hd">
+                    <h3>Cronograma de tareas</h3>
+                    <span class="pill">Seguimiento</span>
+                </div>
+                <div class="row">
+                    <div class="field" style="flex:2">
+                        <span class="label">Tarea</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19 3H5a2 2 0 0 0-2 2v15l4-4h12a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Z" />
+                            </svg>
+                            <input id="t_title" class="input with-icon" placeholder="Ej. Confirmar salón">
+                        </div>
+                    </div>
+                    <div class="field" style="flex:1">
+                        <span class="label">Prioridad</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M7 21V3l10 9Z" />
+                            </svg>
+                            <select id="t_priority" class="input select with-icon">
+                                <option>Alta</option>
+                                <option>Media</option>
+                                <option>Baja</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field" style="flex:1">
+                        <span class="label">Fecha</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M19 4h-1V2h-2v2H8V2H6v2H5a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3Z" />
+                            </svg>
+                            <input id="t_date" type="date" class="input with-icon">
+                        </div>
+                    </div>
+                    <button class="btn" id="btnAddTask">Agregar</button>
+                </div>
+                <div id="taskList" style="margin-top:10px"></div>
+            </div>
+
+            <div class="card">
+                <div class="hd">
+                    <h3>Pagos</h3>
+                    <span class="pill">Control</span>
+                </div>
+                <div class="row">
+                    <div class="field" style="flex:2">
+                        <span class="label">Concepto</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M21 7H3V5h18v2ZM3 11h18v2H3v-2Zm0 6h18v2H3v-2Z" />
+                            </svg>
+                            <input id="p_desc" class="input with-icon" placeholder="Ej. anticipo">
+                        </div>
+                    </div>
+                    <div class="field" style="flex:1">
+                        <span class="label">Monto</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 1v22M5 5h9a4 4 0 1 1 0 8H7a4 4 0 0 0 0 8h12" />
+                            </svg>
+                            <input id="p_amt" type="number" class="input with-icon" placeholder="0.00">
+                        </div>
+                    </div>
+                    <button class="btn" id="btnAddPay">Registrar</button>
+                </div>
+                <div id="payList" style="margin-top:8px"></div>
+                <p id="payTotal" style="font-weight:700"></p>
+            </div>
+        </section>
+
+        <!-- PANE LISTA DE COMPRAS -->
+        <section id="paneCompras" style="display:none">
+            <div class="card">
+                <div class="row" style="justify-content:space-between; align-items:flex-end">
+                    <h3 style="margin:0">Mis listas</h3>
+                    <div class="row">
+                        <div class="field">
+                            <span class="label">Buscar</span>
+                            <div class="control">
+                                <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="m21 20-5.6-5.6a7 7 0 1 0-1.4 1.4L20 21Z" />
+                                </svg>
+                                <input id="lc_search" class="input with-icon" placeholder="Nombre de la lista...">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <span class="label">Ordenar por</span>
+                            <div class="control">
+                                <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M3 18h6v-2H3Zm0-5h12v-2H3ZM3 6v2h18V6Z" />
+                                </svg>
+                                <select id="lc_sort" class="input select with-icon">
+                                    <option value="recent">Más recientes</option>
+                                    <option value="oldest">Más antiguas</option>
+                                    <option value="az">A → Z</option>
+                                    <option value="za">Z → A</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="loadingLists" class="loading" style="margin-top:8px">
+                    <div class="spinner"></div> Cargando listas...
+                </div>
+                <div id="listCards" class="cards"
+                    style="margin-top:10px; display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap:12px">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="row" style="align-items:flex-end">
+                    <div class="field" style="flex:2">
+                        <span class="label">Nombre de la lista</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z" />
+                            </svg>
+                            <input id="lc_name" class="input with-icon" placeholder="Lista para Evento / Cliente">
+                        </div>
+                        <div class="hint">Este nombre se usa para identificar la lista rápidamente.</div>
+                    </div>
+                    <div class="field" style="flex:1">
+                        <span class="label">Proveedor (opcional)</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5Z" />
+                            </svg>
+                            <input id="lc_supplier" class="input with-icon" placeholder="Ej. Proveedor A">
+                        </div>
+                    </div>
+                    <div class="row" style="gap:6px">
+                        <button class="btn" id="btnCreateSelect">Crear/Seleccionar</button>
+                        <button class="btn gray" id="btnSaveListMeta">Guardar</button>
+                    </div>
+                </div>
+
+                <div class="kpi" style="margin-top:12px">
+                    <div class="item">
+                        <div>Total ítems</div>
+                        <h3 id="kpi_items">0</h3>
+                    </div>
+                    <div class="item">
+                        <div>Costo estimado</div>
+                        <h3 id="kpi_cost">$0.00</h3>
+                    </div>
+                    <div class="item">
+                        <div>Faltantes</div>
+                        <h3 id="kpi_missing">0</h3>
+                    </div>
+                    <div class="item">
+                        <div>Urgentes</div>
+                        <h3 id="kpi_urgent">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Agregar ítem</h3>
+                <div class="row">
+                    <div class="field" style="min-width:140px">
+                        <span class="label">Ingrediente</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Z" />
+                            </svg>
+                            <input id="li_name" class="input with-icon" placeholder="Ingrediente">
+                        </div>
+                    </div>
+                    <div class="field" style="min-width:120px">
+                        <span class="label">Cantidad</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="m4 21 8-18 8 18H4Z" />
+                            </svg>
+                            <input id="li_qty" type="number" step="0.01" class="input with-icon" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="field" style="min-width:110px">
+                        <span class="label">Unidad</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M4 3h16v4H4zm0 7h16v11H4z" />
+                            </svg>
+                            <select id="li_unit" class="input select with-icon">
+                                <option>kg</option>
+                                <option>g</option>
+                                <option>l</option>
+                                <option>ml</option>
+                                <option>pz</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field" style="min-width:140px">
+                        <span class="label">Precio unitario</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 1v22M5 5h9a4 4 0 1 1 0 8H7a4 4 0 0 0 0 8h12" />
+                            </svg>
+                            <input id="li_price" type="number" step="0.01" class="input with-icon" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="field" style="min-width:160px">
+                        <span class="label">Proveedor</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5Z" />
+                            </svg>
+                            <input id="li_supplier" class="input with-icon" placeholder="Proveedor">
+                        </div>
+                    </div>
+                    <div class="field" style="min-width:140px">
+                        <span class="label">Urgencia</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2 1 21h22L12 2Zm0 4.8 7.53 13.2H4.47L12 6.8Z" />
+                            </svg>
+                            <select id="li_urgent" class="input select with-icon">
+                                <option value="no">Normal</option>
+                                <option value="si">Urgente</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn" id="btnAddItem">Agregar</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="row" style="justify-content:space-between;align-items:center">
+                    <h3 style="margin:0">Lista</h3>
+                    <div class="flex-end" style="display:flex; gap:8px; flex-wrap:wrap">
+                        <button class="btn muted" id="btnGroup">Agrupar por proveedor</button>
+                        <button class="btn gray" id="btnPrint">Imprimir</button>
+                        <button class="btn alt" id="btnCSV">Exportar CSV</button>
+                        <button class="btn alt" id="btnWA">Compartir WhatsApp</button>
+                        <button class="btn warn" id="btnDuplicate">Duplicar lista</button>
+                    </div>
+                </div>
+                <div id="loadingItems" class="loading" style="margin-top:8px">
+                    <div class="spinner"></div> Cargando ítems de la lista...
+                </div>
+                <div id="listBody"></div>
+            </div>
+        </section>
+
+        <!-- PANE INVENTARIO -->
+        <section id="paneInventario" style="display:none">
+            <div class="card">
+                <h3>Inventario</h3>
+                <div class="row" style="align-items:flex-end">
+                    <div class="field" style="flex:2">
+                        <span class="label">Nombre</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 5h18v2H3zM3 11h18v2H3zM3 17h18v2H3z" />
+                            </svg>
+                            <input id="inv_name" class="input with-icon" placeholder="Ej. Pollo">
+                        </div>
+                    </div>
+                    <div class="field" style="flex:1; min-width:140px">
+                        <span class="label">Cantidad</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M4 21V3h4l4 9 4-9h4v18z" />
+                            </svg>
+                            <input id="inv_qty" type="number" step="0.01" class="input with-icon" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="field" style="flex:1; min-width:140px">
+                        <span class="label">Unidad</span>
+                        <div class="control">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M4 3h16v4H4zm0 7h16v11H4z" />
+                            </svg>
+                            <select id="inv_unit" class="input select with-icon">
+                                <option>kg</option>
+                                <option>g</option>
+                                <option>l</option>
+                                <option>ml</option>
+                                <option>pz</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div><button class="btn" id="btnAddInv">Agregar</button></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="row" style="justify-content:space-between;align-items:center">
+                    <h3 style="margin:0">Stock actual</h3>
+                    <div class="flex-end">
+                        <button class="btn alt" id="btnCsvInv">Exportar CSV</button>
+                    </div>
+                </div>
+                <div id="loadingInv" class="loading" style="margin-top:8px">
+                    <div class="spinner"></div> Cargando inventario...
+                </div>
+                <div id="invBody" style="margin-top:8px"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ====== FIREBASE CONFIG ======
+            const firebaseConfig = {
+                apiKey: 'AIzaSyA-uvCMFljC55JSGkMAduYtsBGBS3UM5oU',
+                authDomain: 'anumbis-88e86.firebaseapp.com',
+                databaseURL: 'https://anumbis-88e86-default-rtdb.firebaseio.com',
+                projectId: 'anumbis-88e86',
+                storageBucket: 'anumbis-88e86.appspot.com',
+                messagingSenderId: '922274114659',
+                appId: '1:922274114659:web:e9bc734e24239e54d69c56',
+                measurementId: 'G-K3SHK9BWM2'
+            };
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            const db = firebase.firestore();
+
+            // ====== UTIL ======
+            const $ = id => document.getElementById(id);
+            const show = el => { if (el) el.style.display = 'flex'; };
+            const hide = el => { if (el) el.style.display = 'none'; };
+            const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+            const esc = s => String(s || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const num = v => { const n = parseFloat(v || 0); return isNaN(n) ? '0.00' : n.toFixed(2); };
+            const getInitials = name => {
+                const initials = (name || 'U').trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+                return initials || 'U';
+            };
+
+            // ====== MENÚ unificado (oculto por defecto) ======
+            const sidebar = $('sidebar');
+            const scrim = $('scrim');
+            const menuBtn = $('menuBtn');
+            function openMenu() {
+                sidebar.classList.add('open');
+                sidebar.setAttribute('aria-hidden', 'false');
+                scrim.classList.add('show');
+                scrim.setAttribute('aria-hidden', 'false');
+                menuBtn.textContent = '✕';
+                menuBtn.setAttribute('aria-label', 'Cerrar menú');
+                menuBtn.setAttribute('aria-expanded', 'true');
+            }
+            function closeMenu() {
+                sidebar.classList.remove('open');
+                sidebar.setAttribute('aria-hidden', 'true');
+                scrim.classList.remove('show');
+                scrim.setAttribute('aria-hidden', 'true');
+                menuBtn.textContent = '☰';
+                menuBtn.setAttribute('aria-label', 'Abrir menú');
+                menuBtn.setAttribute('aria-expanded', 'false');
+            }
+            function toggleMenu() { sidebar.classList.contains('open') ? closeMenu() : openMenu(); }
+            closeMenu(); // inicia oculto
+            menuBtn.addEventListener('click', toggleMenu);
+            scrim.addEventListener('click', closeMenu);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+            // ====== SESIÓN / Usuario (desde localStorage) + Fallback a iniciales ======
+            let currentUser = null;
+            (function loadUserInfo() {
+                try {
+                    const u = JSON.parse(localStorage.getItem('user') || 'null');
+                    if (u) currentUser = u;
+                } catch (e) { }
+            })();
+
+            function applyUserUI() {
+                const u = currentUser || {};
+                const name = u.nombre || 'Usuario';
+                const email = u.correo || '';
+                const foto = u.foto || localStorage.getItem('profileImage') || '';
+
+                // Sidebar
+                const imgEl = $('profileImage');
+                const inits = $('profileInitials');
+                const nameEl = $('user-name');
+                const mailEl = $('user-email');
+                if (nameEl) nameEl.textContent = name;
+                if (mailEl) mailEl.textContent = email;
+
+                function showSbInitials() {
+                    if (imgEl) { imgEl.style.display = 'none'; }
+                    if (inits) { inits.textContent = getInitials(name); inits.style.display = 'grid'; }
+                }
+                function showSbImage(url) {
+                    if (imgEl) {
+                        imgEl.style.display = 'block';
+                        imgEl.src = url || 'imagen/usuario.png';
+                        imgEl.onerror = showSbInitials;
+                    }
+                    if (inits) { inits.style.display = 'none'; }
+                }
+                if (foto) { showSbImage(foto); } else { showSbInitials(); }
+
+                // Header chip
+                const topName = $('topName'); const topAvatar = $('topAvatar'); const topInitials = $('topInitials');
+                if (topName) topName.textContent = name;
+                function showTopInitials() {
+                    if (topAvatar) { topAvatar.style.display = 'none'; }
+                    if (topInitials) { topInitials.textContent = getInitials(name); topInitials.style.display = 'grid'; }
+                }
+                function showTopImage(url) {
+                    if (topAvatar) {
+                        topAvatar.style.display = 'block';
+                        topAvatar.src = url || 'imagen/usuario.png';
+                        topAvatar.onerror = showTopInitials;
+                    }
+                    if (topInitials) { topInitials.style.display = 'none'; }
+                }
+                if (foto) { showTopImage(foto); } else { showTopInitials(); }
+            }
+            document.addEventListener('DOMContentLoaded', applyUserUI);
+            if (document.readyState === 'complete' || document.readyState === 'interactive') applyUserUI();
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === 'user' || e.key === 'profileImage') {
+                    try { currentUser = JSON.parse(localStorage.getItem('user') || 'null') || currentUser; } catch (_) { }
+                    applyUserUI();
+                }
+            });
+
+            // ====== Inventario y Listas (misma lógica que versión previa) ======
+            let ev = null, openId = (new URLSearchParams(location.search).get('event')) || localStorage.getItem('gb_open_event');
+            let listsCache = [], listId = null, unsubscribeLists = null, unsubscribeItems = null, groupBySupplier = false, inventoryCache = [];
+            let unsubscribeInventory = null, currentListItems = []; let inventoryListenerStarted = false;
+            let isLoadingLists = false, isLoadingInventory = false, isLoadingListItems = false;
+
+            function setLoading(which, on) {
+                if (which === 'lists') { (on ? show : hide)($('loadingLists')); }
+                if (which === 'inv') { (on ? show : hide)($('loadingInv')); }
+                if (which === 'items') { (on ? show : hide)($('loadingItems')); }
+            }
+
+            function showTab(which) {
+                const ePane = $('paneEventos'), cPane = $('paneCompras'), iPane = $('paneInventario');
+                const te = $('tabEventos'), tc = $('tabCompras'), ti = $('tabInventario');
+                if (which === 'compras') {
+                    ePane.style.display = 'none'; cPane.style.display = 'block'; iPane.style.display = 'none';
+                    te.classList.remove('active'); tc.classList.add('active'); ti.classList.remove('active');
+                } else if (which === 'inventario') {
+                    ePane.style.display = 'none'; cPane.style.display = 'none'; iPane.style.display = 'block';
+                    te.classList.remove('active'); tc.classList.remove('active'); ti.classList.add('active');
+                    if (currentUser && !inventoryListenerStarted) attachInventoryListener();
+                } else {
+                    ePane.style.display = 'block'; cPane.style.display = 'none'; iPane.style.display = 'none';
+                    te.classList.add('active'); tc.classList.remove('active'); ti.classList.remove('active');
+                }
+            }
+            $('tabEventos').addEventListener('click', () => showTab('eventos'));
+            $('tabCompras').addEventListener('click', () => showTab('compras'));
+            $('tabInventario').addEventListener('click', () => showTab('inventario'));
+
+            (function ensureCurrentUser() {
+                if (!currentUser) {
+                    try { currentUser = JSON.parse(localStorage.getItem('user') || 'null'); } catch (_) { }
+                }
+            })();
+
+            function attachInventoryListener() {
+                if (!currentUser) return;
+                if (inventoryListenerStarted) return;
+                inventoryListenerStarted = true;
+                if (unsubscribeInventory) { try { unsubscribeInventory(); } catch (e) { } }
+                setLoading('inv', true);
+                unsubscribeInventory = db.collection('usuarios').doc(currentUser.uid).collection('inventario')
+                    .onSnapshot(function (snap) {
+                        const arr = [];
+                        snap.forEach(function (d) { const x = d.data(); x.__id = d.id; arr.push(x); });
+                        inventoryCache = arr;
+                        renderInventory(arr);
+                        if (listId && currentListItems && currentListItems.length >= 0) {
+                            renderList(currentListItems);
+                            updateKPIs(currentListItems);
+                        }
+                        setLoading('inv', false);
+                    }, function (err) { console.error('onSnapshot inventario error', err); setLoading('inv', false); });
+            }
+
+            function renderInventory(items) {
+                const cont = $('invBody'); if (!cont) return;
+                const tbl = document.createElement('table');
+                const thead = document.createElement('thead');
+                thead.innerHTML = '<tr><th>Nombre</th><th>Cantidad</th><th>Unidad</th><th></th></tr>';
+                const tbody = document.createElement('tbody');
+
+                items.sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || '')));
+                items.forEach(i => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML =
+                        '<td contenteditable="true" data-field="nombre" data-id="' + i.__id + '">' + esc(i.nombre || '') + '</td>' +
+                        '<td contenteditable="true" data-field="qty" data-id="' + i.__id + '">' + (parseFloat(i.qty || 0) || 0).toFixed(2) + '</td>' +
+                        '<td contenteditable="true" data-field="unit" data-id="' + i.__id + '">' + esc(i.unit || '') + '</td>' +
+                        '<td><button class="btn warn" data-del-inv="' + i.__id + '">Eliminar</button></td>';
+                    tbody.appendChild(tr);
+                });
+
+                tbl.appendChild(thead); tbl.appendChild(tbody);
+                cont.innerHTML = ''; cont.appendChild(tbl);
+
+                tbl.addEventListener('click', function (ev) {
+                    const btn = ev.target.closest('button[data-del-inv]'); if (btn) {
+                        const id = btn.getAttribute('data-del-inv'); if (!currentUser) return;
+                        if (!confirm('¿Eliminar este producto del inventario?')) return;
+                        db.collection('usuarios').doc(currentUser.uid).collection('inventario').doc(id).delete();
+                    }
+                });
+
+                tbl.addEventListener('blur', function (ev) {
+                    const td = ev.target;
+                    if (td && td.hasAttribute('data-id') && td.hasAttribute('data-field')) {
+                        const id = td.getAttribute('data-id');
+                        const field = td.getAttribute('data-field');
+                        let val = td.textContent.trim();
+                        if (field === 'qty') val = parseFloat(val) || 0;
+                        db.collection('usuarios').doc(currentUser.uid).collection('inventario').doc(id).update({ [field]: val });
+                    }
+                }, true);
+            }
+
+            // ==== Listas ====
+            let unsubscribeEvent = null, unsubscribeTasks = null, unsubscribePays = null;
+            function eventDocRef() {
+                if (!currentUser || !openId) return null;
+                return db.collection('usuarios').doc(currentUser.uid).collection('eventos').doc(openId);
+            }
+            function loadEventPane() {
+                const pane = $('paneEventos');
+                if (!currentUser) { pane.innerHTML = '<div class="card">Inicia sesión para ver tus eventos.</div>'; return; }
+                if (!openId) { pane.innerHTML = '<div class="card">No se especificó evento. Regresa a la Agenda.</div>'; return; }
+                if (unsubscribeEvent) try { unsubscribeEvent(); } catch (e) { }
+                const ref = eventDocRef(); if (!ref) { pane.innerHTML = '<div class="card">No se pudo abrir el evento.</div>'; return; }
+
+                unsubscribeEvent = ref.onSnapshot(function (snap) {
+                    if (!snap.exists) { pane.innerHTML = '<div class="card">No se encontró el evento. Regresa a la Agenda.</div>'; return; }
+                    ev = snap.data() || {}; ev.id = snap.id;
+                    $('d_date').value = ev.date || '';
+                    $('d_client').value = ev.title || '';
+                    $('d_type').value = ev.type || 'Boda';
+                    $('d_guests').value = ev.guests || 0;
+                    $('d_notes').value = ev.notes || '';
+                }, function (err) {
+                    console.error('Evento onSnapshot error', err);
+                    pane.innerHTML = '<div class="card">Error al cargar el evento. Revisa permisos.</div>';
+                });
+
+                attachTasksListener();
+                attachPaysListener();
+            }
+            async function saveEvent() {
+                if (!currentUser || !openId) { alert('No hay evento activo'); return; }
+                const e = {
+                    title: $('d_client').value.trim(),
+                    type: $('d_type').value,
+                    guests: parseInt($('d_guests').value || '0'),
+                    notes: $('d_notes').value
+                };
+                await eventDocRef().set(e, { merge: true });
+                alert('Evento guardado');
+            }
+            async function removeEvent() {
+                if (!currentUser || !openId) return;
+                if (!confirm('¿Eliminar evento?')) return;
+                const base = eventDocRef();
+                const subs = ['tareas', 'pagos'];
+                for (let s = 0; s < subs.length; s++) {
+                    const coll = await base.collection(subs[s]).get();
+                    for (let i = 0; i < coll.docs.length; i++) {
+                        await base.collection(subs[s]).doc(coll.docs[i].id).delete();
+                    }
+                }
+                await base.delete();
+                alert('Evento eliminado');
+                localStorage.removeItem('gb_open_event');
+                $('paneEventos').innerHTML = '<div class="card">Evento eliminado.</div>';
+            }
+
+            function attachTasksListener() {
+                if (!currentUser || !openId) return;
+                if (unsubscribeTasks) try { unsubscribeTasks(); } catch (e) { }
+                unsubscribeTasks = eventDocRef().collection('tareas').orderBy('date', 'asc').onSnapshot(function (s) {
+                    const c = $('taskList'); c.innerHTML = '';
+                    const arr = []; s.forEach(function (d) { const x = d.data(); x.__id = d.id; arr.push(x); });
+                    arr.forEach(function (t) {
+                        const d = document.createElement('div'); d.className = 'card';
+                        d.innerHTML = '<div><strong>' + esc(t.title || '') + '</strong> <span class="pill">' + esc(t.priority || '') + '</span> <small>' + esc(t.date || '') + '</small></div>';
+                        c.appendChild(d);
+                    });
+                });
+            }
+            async function addTask() {
+                if (!currentUser || !openId) return;
+                const t = { title: $('t_title').value.trim(), priority: $('t_priority').value, date: $('t_date').value || null, createdAt: Date.now() };
+                if (!t.title) return;
+                await eventDocRef().collection('tareas').add(t);
+                $('t_title').value = '';
+            }
+
+            function attachPaysListener() {
+                if (!currentUser || !openId) return;
+                if (unsubscribePays) try { unsubscribePays(); } catch (e) { }
+                unsubscribePays = eventDocRef().collection('pagos').onSnapshot(function (s) {
+                    const c = $('payList'); c.innerHTML = ''; let total = 0;
+                    s.forEach(function (d) {
+                        const p = d.data(); p.__id = d.id; total += (parseFloat(p.amt || 0) || 0);
+                        const div = document.createElement('div'); div.className = 'card';
+                        div.textContent = String(p.desc || '') + ' — $ ' + Number(p.amt || 0).toFixed(2);
+                        c.appendChild(div);
+                    });
+                    $('payTotal').textContent = 'Total: $ ' + total.toFixed(2);
+                });
+            }
+            async function addPay() {
+                if (!currentUser || !openId) return;
+                const p = { desc: $('p_desc').value.trim(), amt: parseFloat($('p_amt').value || '0') || 0, createdAt: Date.now() };
+                if (!p.desc || !p.amt) return;
+                await eventDocRef().collection('pagos').add(p);
+                $('p_desc').value = ''; $('p_amt').value = '';
+            }
+
+            $('btnSaveEvent').addEventListener('click', saveEvent);
+            $('btnRemoveEvent').addEventListener('click', removeEvent);
+            $('btnGoToList').addEventListener('click', () => showTab('compras'));
+            $('btnAddTask').addEventListener('click', addTask);
+            $('btnAddPay').addEventListener('click', addPay);
+            loadEventPane();
+
+            // ====== LISTAS ======
+            function attachListsListener() {
+                if (!currentUser) { console.warn('Sin usuario: no se puede listar'); return; }
+                if (unsubscribeLists) try { unsubscribeLists(); } catch (e) { }
+                setLoading('lists', true);
+                unsubscribeLists = db.collection('usuarios').doc(currentUser.uid).collection('listas')
+                    .orderBy('createdAt', 'desc')
+                    .onSnapshot(function (snap) {
+                        listsCache = snap.docs.map(function (d) { const o = d.data(); o.id = d.id; return o; });
+                        renderListCards();
+                        setLoading('lists', false);
+                    }, function (err) { console.error('onSnapshot listas error', err); setLoading('lists', false); });
+            }
+            attachListsListener();
+
+            function renderListCards() {
+                const cont = $('listCards'); if (!cont) return;
+                cont.innerHTML = '';
+                if (!listsCache.length) { cont.innerHTML = '<div class="tag">No tienes listas aún. Crea una con el formulario inferior.</div>'; return; }
+                const qtext = ($('lc_search').value || '').toLowerCase();
+                const sort = $('lc_sort').value;
+                let arr = listsCache.filter(l => (qtext === '' || (String(l.nombre || '')).toLowerCase().includes(qtext)));
+                if (sort === 'recent') arr.sort((a, b) => (a.createdAt || 0) < (b.createdAt || 0) ? 1 : -1);
+                if (sort === 'oldest') arr.sort((a, b) => (a.createdAt || 0) > (b.createdAt || 0) ? 1 : -1);
+                if (sort === 'az') arr.sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || '')));
+                if (sort === 'za') arr.sort((a, b) => String(b.nombre || '').localeCompare(String(a.nombre || '')));
+
+                arr.forEach(l => {
+                    const card = document.createElement('div'); card.className = 'card';
+                    const created = l.createdAt ? new Date(l.createdAt).toLocaleString() : '—';
+                    const countId = 'items-count-' + l.id;
+                    card.innerHTML =
+                        '<div>' +
+                        '<h4 style="margin:0 0 4px 0">' + esc(l.nombre || 'Sin nombre') + '</h4>' +
+                        '<div class="tag">' + (l.supplierDefault ? esc(l.supplierDefault) : 'sin proveedor') + '</div> ' +
+                        '<div class="tag" id="' + countId + '">Items: …</div> ' +
+                        '<div class="tag">Creada: ' + created + '</div>' +
+                        '</div>' +
+                        '<div class="row" style="margin-top:8px; gap:8px; flex-wrap:wrap">' +
+                        '<button class="btn btn-open" data-id="' + l.id + '">Abrir</button>' +
+                        '<button class="btn warn btn-dup" data-id="' + l.id + '">Duplicar</button>' +
+                        '<button class="btn alt btn-csv" data-id="' + l.id + '">CSV</button>' +
+                        '<button class="btn alt btn-wa" data-id="' + l.id + '">WhatsApp</button>' +
+                        '<button class="btn gray btn-print" data-id="' + l.id + '">Imprimir</button>' +
+                        '<button class="btn warn btn-del" data-id="' + l.id + '">Eliminar</button>' +
+                        '</div>';
+                    cont.appendChild(card);
+
+                    db.collection('usuarios').doc(currentUser.uid).collection('listas').doc(l.id).collection('items').get().then(s => {
+                        const el = document.getElementById(countId); if (el) el.textContent = 'Items: ' + s.size;
+                    }).catch(() => { const el = document.getElementById(countId); if (el) el.textContent = 'Items: ?'; });
+                });
+
+                cont.onclick = function (e) {
+                    const btn = e.target.closest('button'); if (!btn) return;
+                    const id = btn.getAttribute('data-id'); if (!id) return;
+                    if (btn.classList.contains('btn-open')) openList(id);
+                    else if (btn.classList.contains('btn-dup')) duplicateListFromPanel(id);
+                    else if (btn.classList.contains('btn-csv')) exportListCSV(id);
+                    else if (btn.classList.contains('btn-wa')) shareListWhatsApp(id);
+                    else if (btn.classList.contains('btn-print')) printList(id);
+                    else if (btn.classList.contains('btn-del')) deleteList(id);
+                };
+            }
+
+            function attachItemsListener() {
+                if (!currentUser || !listId) return;
+                if (unsubscribeItems) try { unsubscribeItems(); } catch (e) { }
+                setLoading('items', true);
+                unsubscribeItems = db.collection('usuarios').doc(currentUser.uid).collection('listas').doc(listId).collection('items')
+                    .onSnapshot(function (s) {
+                        const items = []; s.forEach(function (d) { const data = d.data(); data.__id = d.id; items.push(data); });
+                        currentListItems = items;
+                        renderList(currentListItems); updateKPIs(currentListItems);
+                        setLoading('items', false);
+                    }, function (err) { console.error('onSnapshot items error', err); setLoading('items', false); });
+                if (currentUser && !inventoryListenerStarted) attachInventoryListener();
+            }
+
+            function renderList(items) {
+                const cont = $('listBody'); cont.innerHTML = '';
+                if (groupBySupplier) {
+                    const map = {};
+                    items.forEach(i => { const k = i.supplier || 'Sin proveedor'; (map[k] = map[k] || []).push(i); });
+                    Object.keys(map).sort().forEach(prov => {
+                        const h = document.createElement('h4'); h.textContent = prov; cont.appendChild(h);
+                        cont.appendChild(makeTable(map[prov]));
+                    });
+                } else {
+                    cont.appendChild(makeTable(items));
+                }
+            }
+
+            function makeTable(items) {
+                const tbl = document.createElement('table');
+                const thead = document.createElement('thead'); thead.innerHTML = '<tr><th>Ingrediente</th><th>Cant</th><th>Unidad</th><th>Proveedor</th><th>Precio u.</th><th>Subtotal</th><th>Urgente</th><th></th></tr>';
+                const tbody = document.createElement('tbody');
+                items.forEach(i => {
+                    const stock = inventoryCache.find(x => x && x.nombre && i.nombre && norm(x.nombre) === norm(i.nombre) && norm(x.unit) === norm(i.unit));
+                    const need = Math.max(0, (parseFloat(i.qty || 0) || 0) - (stock ? parseFloat(stock.qty || 0) : 0));
+                    const tr = document.createElement('tr');
+                    tr.innerHTML =
+                        '<td contenteditable="true" data-field="nombre" data-id="' + i.__id + '">' + esc(i.nombre) + '</td>' +
+                        '<td contenteditable="true" data-field="qty" data-id="' + i.__id + '">' + num(i.qty) + '</td>' +
+                        '<td contenteditable="true" data-field="unit" data-id="' + i.__id + '">' + esc(i.unit) + '</td>' +
+                        '<td contenteditable="true" data-field="supplier" data-id="' + i.__id + '">' + (i.supplier || '') + '</td>' +
+                        '<td contenteditable="true" data-field="price" data-id="' + i.__id + '">' + num(i.price) + '</td>' +
+                        '<td>' + num((i.price || 0) * (i.qty || 0)) + '</td>' +
+                        '<td>' + (function () { const isYes = (i.urgent === "si"); return '<button class="pill ' + (isYes ? 'badge-urgent-yes' : 'badge-urgent-no') + '" data-toggle-urgent="' + i.__id + '" data-val="' + (isYes ? 'si' : 'no') + '">' + (isYes ? 'URGENTE' : 'Normal') + '</button>'; })() + '</td>' +
+                        '<td><button class="btn warn" data-del="' + i.__id + '">X</button></td>';
+                    tbody.appendChild(tr);
+                    if (need > 0) {
+                        const tr2 = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 8;
+                        td.innerHTML = '<span class="tag">Falta: ' + need + ' ' + esc(i.unit) + '</span>'; tr2.appendChild(td); tbody.appendChild(tr2);
+                    }
+                });
+                tbl.appendChild(thead); tbl.appendChild(tbody);
+
+                tbl.addEventListener('click', function (ev) {
+                    const tg = ev.target.closest('button[data-toggle-urgent]');
+                    if (tg) {
+                        if (!currentUser || !listId) return;
+                        const id = tg.getAttribute('data-toggle-urgent');
+                        const cur = (tg.getAttribute('data-val') === 'si') ? 'si' : 'no';
+                        const next = (cur === 'si') ? 'no' : 'si';
+                        tg.disabled = true;
+                        const ref = db.collection('usuarios').doc(currentUser.uid).collection('listas').doc(listId).collection('items').doc(id);
+                        ref.update({ urgent: next }).then(function () {
+                            tg.setAttribute('data-val', next);
+                            tg.classList.remove('badge-urgent-yes', 'badge-urgent-no');
+                            tg.classList.add(next === 'si' ? 'badge-urgent-yes' : 'badge-urgent-no');
+                            tg.textContent = (next === 'si') ? 'URGENTE' : 'Normal';
+                            tg.disabled = false;
+                            if (Array.isArray(currentListItems)) {
+                                const it = currentListItems.find(x => x.__id === id);
+                                if (it) it.urgent = next;
+                                updateKPIs(currentListItems);
+                            }
+                        }).catch(function () { tg.disabled = false; });
+                        return;
+                    }
+                    const del = ev.target.closest('button[data-del]');
+                    if (del) {
+                        const id = del.getAttribute('data-del'); if (!currentUser || !listId) return;
+                        db.collection('usuarios').doc(currentUser.uid).collection('listas').doc(listId).collection('items').doc(id).delete();
+                        return;
+                    }
+                });
+
+                tbl.addEventListener('blur', function (ev) {
+                    const td = ev.target;
+                    if (!td || !td.hasAttribute('data-id') || !td.hasAttribute('data-field')) return;
+                    const id = td.getAttribute('data-id');
+                    const field = td.getAttribute('data-field');
+                    let val = td.textContent.trim();
+                    if (field === 'qty' || field === 'price') val = parseFloat(val) || 0;
+                    if (field === 'urgent') val = (val.toLowerCase() === 'si') ? 'si' : 'no';
+                    const ref = db.collection('usuarios').doc(currentUser.uid).collection('listas').doc(listId).collection('items').doc(id);
+                    const payload = {}; payload[field] = val;
+                    ref.update(payload).then(function () {
+                        if (currentListItems && currentListItems.length >= 0) {
+                            const it = currentListItems.find(x => x.__id === id);
+                            if (it) it[field] = val;
+                            renderList(currentListItems);
+                            updateKPIs(currentListItems);
+                        }
+                    });
+                }, true);
+                return tbl;
+            }
+
+            function updateKPIs(items) {
+                const totalItems = items.length;
+                const urgent = items.filter(i => i.urgent === 'si').length;
+                const cost = items.reduce((a, i) => a + ((parseFloat(i.price || 0) || 0) * (parseFloat(i.qty || 0) || 0)), 0);
+                const missing = items.reduce((a, i) => {
+                    const need = parseFloat(i.qty || 0) || 0;
+                    const inv = inventoryCache.find(x => x && x.nombre && i.nombre && norm(x.nombre) === norm(i.nombre) && norm(x.unit) === norm(i.unit));
+                    const stock = inv ? (parseFloat(inv.qty) || 0) : 0;
+                    return a + Math.max(0, need - stock);
+                }, 0);
+                $('kpi_items').textContent = totalItems;
+                $('kpi_cost').textContent = '$' + cost.toFixed(2);
+                $('kpi_missing').textContent = missing.toFixed(2);
+                $('kpi_urgent').textContent = urgent;
+            }
+
+            async function addItem() {
+                if (!currentUser || !listId) { alert('Primero crea/selecciona la lista'); return; }
+                const it = {
+                    nombre: $('li_name').value.trim(),
+                    qty: parseFloat($('li_qty').value || '0'),
+                    unit: $('li_unit').value,
+                    price: parseFloat($('li_price').value || '0'),
+                    supplier: $('li_supplier').value.trim() || null,
+                    urgent: $('li_urgent').value,
+                    note: null, createdAt: Date.now()
+                };
+                if (!it.nombre || !it.qty) { alert('Completa ingrediente y cantidad'); return; }
+                await db.collection('usuarios').doc(currentUser.uid).collection('listas').doc(listId).collection('items').add(it);
+                $('li_name').value = ''; $('li_qty').value = ''; $('li_price').value = ''; $('li_supplier').value = '';
+            }
+            $('btnAddItem').addEventListener('click', addItem);
+
+            function toggleGroupMode() { groupBySupplier = !groupBySupplier; if (unsubscribeItems) { unsubscribeItems(); attachItemsListener(); } }
+            $('btnGroup').addEventListener('click', toggleGroupMode);
+
+            async function printList(id) {
+                const active = id || listId; if (!currentUser || !active) { alert('Selecciona una lista'); return; }
+                const s = await db.collection('usuarios').doc(currentUser.uid).collection('listas').doc(active).collection('items').get();
+                let html = '<html><head><meta charset="UTF-8"><title>Imprimir Lista</title></head><body><h3>Lista de Compras</h3><table border="1" cellspacing="0" cellpadding="6"><tr><th>Ingrediente</th><th>Cantidad</th><th>Unidad</th><th>Proveedor</th><th>Precio u.</th><th>Subtotal</th></tr>';
+                s.forEach(function (d) {
+                    const i = d.data(); const sub = ((parseFloat(i.price || 0) || 0) * (parseFloat(i.qty || 0) || 0));
+                    html += '<tr><td>' + esc(i.nombre) + '</td><td>' + num(i.qty) + '</td><td>' + esc(i.unit) + '</td><td>' + (i.supplier || '') + '</td><td>' + num(i.price) + '</td><td>' + num(sub) + '</td></tr>';
+                });
+                html += '</table></body></html>';
+                const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
+            }
+            $('btnPrint').addEventListener('click', function () { printList(); });
+
+            async function exportListCSV(id) {
+                const active = id || listId; if (!currentUser || !active) { alert('Selecciona una lista'); return; }
+                const s = await db.collection('usuarios').doc(currentUser.uid).collection('listas').doc(active).collection('items').get();
+                let csv = 'Ingrediente,Cantidad,Unidad,Proveedor,PrecioUnitario,Subtotal,Urgente\n';
+                s.forEach(function (d) {
+                    const i = d.data(); const subtotal = ((parseFloat(i.price || 0) || 0) * (parseFloat(i.qty || 0) || 0));
+                    csv += [
+                        '"' + (i.nombre || '') + '"',
+                        i.qty || 0,
+                        i.unit || '',
+                        '"' + (i.supplier || '') + '"',
+                        i.price || 0,
+                        subtotal,
+                        i.urgent || 'no'
+                    ].join(',') + '\n';
+                });
+                const blob = new Blob([csv], { type: 'text/csv' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'lista_compras.csv'; a.click(); URL.revokeObjectURL(url);
+            }
+            const exportCSV = function () { exportListCSV(); };
+            $('btnCSV').addEventListener('click', exportCSV);
+
+            async function shareListWhatsApp(id) {
+                const active = id || listId; if (!currentUser || !active) { alert('Selecciona una lista'); return; }
+                const s = await db.collection('usuarios').doc(currentUser.uid).collection('listas').doc(active).collection('items').get();
+                let msg = 'Lista de compras:\n';
+                s.forEach(function (d) {
+                    const i = d.data(); const subtotal = ((parseFloat(i.price || 0) || 0) * (parseFloat(i.qty || 0) || 0));
+                    msg += '• ' + (i.nombre || '') + ' — ' + (i.qty || 0) + ' ' + (i.unit || '') + ' (' + (i.supplier || 'sin prov') + ') $' + subtotal.toFixed(2) + '\n';
+                });
+                window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+            }
+            $('btnWA').addEventListener('click', function () { shareListWhatsApp(); });
+
+            async function deleteList(id) {
+                if (!currentUser) return;
+                if (!confirm('¿Eliminar esta lista y todos sus ítems?')) return;
+                const base = db.collection('usuarios').doc(currentUser.uid).collection('listas').doc(id);
+                const items = await base.collection('items').get();
+                for (let i = 0; i < items.docs.length; i++) { await base.collection('items').doc(items.docs[i].id).delete(); }
+                await base.delete();
+                if (listId === id) { listId = null; if (unsubscribeItems) try { unsubscribeItems(); } catch (e) { }; $('listBody').innerHTML = ''; }
+            }
+
+            async function duplicateListFromPanel(id) {
+                if (!currentUser) return;
+                const refBase = db.collection('usuarios').doc(currentUser.uid).collection('listas');
+                const srcListRef = refBase.doc(id);
+                const srcItems = await srcListRef.collection('items').get();
+                const srcMeta = (await srcListRef.get()).data() || {};
+                const newListRef = await refBase.add({ nombre: (srcMeta.nombre || 'Lista') + ' (copia)', supplierDefault: (srcMeta.supplierDefault || null), createdAt: Date.now(), eventId: srcMeta.eventId || null });
+                const batch = db.batch();
+                srcItems.forEach(function (doc) { const d = doc.data(); const dst = newListRef.collection('items').doc(); batch.set(dst, d); });
+                await batch.commit();
+                alert('Lista duplicada');
+            }
+
+            async function openList(id) {
+                listId = id;
+                try {
+                    const meta = await db.collection('usuarios').doc(currentUser.uid).collection('listas').doc(listId).get();
+                    const data = meta.data() || {};
+                    $('lc_name').value = data.nombre || '';
+                    $('lc_supplier').value = data.supplierDefault || '';
+                } catch (e) { }
+                attachItemsListener();
+                showTab('compras');
+            }
+
+            async function addInventoryItem() {
+                if (!currentUser) { alert('Inicia sesión'); return; }
+                const it = {
+                    nombre: $('inv_name').value.trim(),
+                    qty: parseFloat($('inv_qty').value || '0'),
+                    unit: $('inv_unit').value
+                };
+                if (!it.nombre || !it.qty) { alert('Completa nombre y cantidad'); return; }
+                await db.collection('usuarios').doc(currentUser.uid).collection('inventario').add(it);
+                $('inv_name').value = ''; $('inv_qty').value = '0';
+            }
+            async function exportInventoryCSV() {
+                if (!currentUser) { alert('Inicia sesión'); return; }
+                const s = await db.collection('usuarios').doc(currentUser.uid).collection('inventario').get();
+                let csv = 'Nombre,Cantidad,Unidad\n';
+                s.forEach(function (d) { const i = d.data(); csv += '"' + (i.nombre || '') + '",' + (i.qty || 0) + ',' + (i.unit || '') + '\n'; });
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = 'inventario.csv'; a.click();
+                URL.revokeObjectURL(url);
+            }
+            $('btnAddInv').addEventListener('click', addInventoryItem);
+            $('btnCsvInv').addEventListener('click', exportInventoryCSV);
+
+            console.log('BUILD Inventario_genial 2025-08-24');
+        })();
+    </script>
+</body>
+
+</html>

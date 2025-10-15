@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <title>Los Gonzales · Iniciar sesión</title>
+
+  <style>
+    :root {
+      --bg1: #0ea5e9;
+      --bg2: #22c55e;
+      --glass: rgba(255, 255, 255, .12);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #22d3ee;
+      --danger: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 0% 0%, #0ea5e933, transparent 60%), radial-gradient(1200px 600px at 100% 0%, #22c55e33, transparent 60%), linear-gradient(135deg, #020617, #0b1220);
+      overflow: hidden
+    }
+
+    .grid {
+      position: relative;
+      width: min(920px, 95vw);
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 22px;
+      padding: 22px
+    }
+
+    @media (max-width:820px) {
+      .grid {
+        grid-template-columns: 1fr;
+        height: 100%;
+        gap: 16px;
+        padding: 16px
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .08));
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, .35), inset 0 1px 0 rgba(255, 255, 255, .06);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      overflow: hidden
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 22px
+    }
+
+    .brand .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: conic-gradient(from 220deg, var(--bg1), var(--bg2));
+      box-shadow: 0 8px 24px rgba(14, 165, 233, .5);
+      animation: spin 8s linear infinite
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0)
+      }
+
+      100% {
+        transform: rotate(360deg)
+      }
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: .5px
+    }
+
+    .brand small {
+      color: var(--muted)
+    }
+
+    .hero {
+      min-height: 420px;
+      background: linear-gradient(160deg, rgba(34, 211, 238, .12), transparent 40%), url('img/miganen.jpg') center/cover no-repeat;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, .12)
+    }
+
+    .hero .overlay {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(2, 6, 23, .0), rgba(2, 6, 23, .55));
+      display: flex;
+      align-items: flex-end;
+      padding: 22px
+    }
+
+    .hero h2 {
+      margin: 0 0 6px 0
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted)
+    }
+
+    .form {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    label {
+      font-size: 14px;
+      color: #e2e8f0
+    }
+
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(2, 6, 23, .6);
+      color: var(--text);
+      outline: none;
+      transition: border .2s ease, box-shadow .2s ease
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, .15)
+    }
+
+    .password-wrap {
+      position: relative
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 8px
+    }
+
+    .toggle-pass:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 16px;
+      color: #04101e;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 16px;
+      background: linear-gradient(90deg, var(--bg1), var(--bg2));
+      box-shadow: 0 10px 20px rgba(14, 165, 233, .25);
+      transition: transform .08s ease, filter .2s ease
+    }
+
+    .btn:hover {
+      filter: brightness(1.05)
+    }
+
+    .btn:active {
+      transform: translateY(1px)
+    }
+
+    .btn.secondary {
+      background: linear-gradient(90deg, #a78bfa, #22d3ee);
+      color: #0b1220
+    }
+
+    .row {
+      display: flex;
+      gap: 12px
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .error {
+      color: #fb7185;
+      font-size: 14px;
+      min-height: 18px
+    }
+
+    .footer {
+      padding: 16px 22px;
+      color: #94a3b8;
+      font-size: 12px
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .15);
+      color: #e2e8f0
+    }
+
+    /* === Ayuda: credencial inválida (modal) === */
+    .modal-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, .6);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999
+    }
+
+    .modal {
+      width: min(720px, 92vw);
+      background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .08));
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, .45);
+      padding: 18px 18px
+    }
+
+    .modal h3 {
+      margin: 4px 0 8px 0
+    }
+
+    .modal ol {
+      margin: 6px 0 0 18px
+    }
+
+    .modal .actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .15);
+      color: #e2e8f0;
+      font-size: 12px
+    }
+
+    .btn.link {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, .2);
+      color: #e2e8f0
+    }
+  </style>
+
+  <!-- Firebase Compat (orden correcto) -->
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
+  <script>
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-uvCMFljC55JSGkMAduYtsBGBS3UM5oU",
+      authDomain: "anumbis-88e86.firebaseapp.com",
+      databaseURL: "https://anumbis-88e86-default-rtdb.firebaseio.com",
+      projectId: "anumbis-88e86",
+      storageBucket: "anumbis-88e86.firebasestorage.app",
+      messagingSenderId: "922274114659",
+      appId: "1:922274114659:web:e72ce1d2ff3a8d74d69c56",
+      measurementId: "G-GK7FLD17ZJ"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // === Helpers: credencial inválida ===
+    async function resetAuthSession() {
+      try { await auth.signOut(); } catch (e) { }
+      try {
+        // Limpia claves de firebase:* en localStorage para evitar sesiones corruptas
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('firebase:')) { try { localStorage.removeItem(k); } catch (e) { } }
+        }
+      } catch (e) { }
+      try { localStorage.removeItem('user'); } catch (e) { }
+      // feedback visual
+      const errBox = document.querySelector('.error'); if (errBox) errBox.textContent = 'Sesión reiniciada. Ingresa nuevamente.';
+      closeInvalidCredModal();
+    }
+    function showInvalidCredModal() {
+      const s = document.getElementById('invalidCredModal'); if (!s) return;
+      document.getElementById('ic-origin').textContent = 'Origen: ' + location.origin + (location.protocol === 'file:' ? ' (sirve en http://localhost)' : '');
+      s.style.display = 'flex';
+    }
+    function closeInvalidCredModal() { const s = document.getElementById('invalidCredModal'); if (s) s.style.display = 'none'; }
+
+
+    const $ = (s) => document.querySelector(s);
+    function setLoading(v) {
+      document.getElementById('btnLogin').disabled = !!v;
+      document.getElementById('btnLogin').textContent = v ? 'Entrando…' : 'Iniciar sesión';
+    }
+    function mapError(err) {
+      const code = err && err.code || '';
+      const m = {
+        'auth/invalid-email': 'Correo inválido.',
+        'auth/user-not-found': 'Usuario no encontrado.',
+        'auth/wrong-password': 'Contraseña incorrecta.',
+        'auth/too-many-requests': 'Demasiados intentos. Intenta más tarde.',
+        'auth/network-request-failed': 'Sin conexión. Revisa tu internet.',
+      };
+      return m[code] || (err && err.message) || 'Error desconocido.';
+    }
+
+    async function afterLogin(user) {
+      const uid = user.uid;
+      const ref = db.collection('usuarios').doc(uid);
+      const snap = await ref.get();
+      const base = { nombre: user.displayName || '', correo: user.email || '', foto: user.photoURL || '' };
+      if (!snap.exists) { await ref.set(base, { merge: true }); }
+      const data = snap.exists ? snap.data() : base;
+      const profile = { uid, nombre: data.nombre || base.nombre || 'Usuario', correo: data.correo || base.correo || '', foto: data.foto || base.foto || '' };
+      localStorage.setItem('user', JSON.stringify(profile));
+      window.location.href = 'Agenda.html';
+    }
+
+    async function login(ev) {
+      ev && ev.preventDefault();
+      document.querySelector('.error').textContent = '';
+      const id = document.getElementById('id').value.trim();
+      const pass = document.getElementById('pass').value;
+      if (!id || !pass) { document.querySelector('.error').textContent = 'Completa correo/usuario y contraseña.'; return; }
+      setLoading(true);
+      try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        try {
+          // preflight: si es email, verifica que tenga método 'password'
+          if (id.includes('@')) {
+            const methods = await auth.fetchSignInMethodsForEmail(id);
+            if (methods.length > 0 && !methods.includes('password')) {
+              throw { code: 'auth/operation-not-allowed' };
+            }
+          }
+          const { user } = await auth.signInWithEmailAndPassword(id, pass);
+          await afterLogin(user); return;
+        } catch (err1) {
+          if (err1 && err1.code === 'auth/invalid-email') {
+            const qs = await db.collection('usuarios').where('nombre', '==', id).limit(1).get();
+            if (!qs.empty) {
+              const d = qs.docs[0].data();
+              if (d && d.correo) {
+                const { user } = await auth.signInWithEmailAndPassword(d.correo, pass);
+                await afterLogin(user); return;
+              }
+            }
+          }
+          throw err1;
+        }
+      } catch (err) {
+        document.querySelector('.error').textContent = mapError(err);
+        if (err && err.code === 'auth/invalid-credential') { showInvalidCredModal(); }
+      } finally {
+        setLoading(false);
+      }
+    }
+    function togglePass() {
+      const i = document.getElementById('pass');
+      i.type = (i.type === 'password') ? 'text' : 'password';
+      document.getElementById('btnToggle').textContent = (i.type === 'password') ? 'mostrar' : 'ocultar';
+    }
+    async function resetPassword() {
+      const id = document.getElementById('id').value.trim();
+      if (!id) { document.querySelector('.error').textContent = 'Escribe tu correo para recuperar.'; return; }
+      try { await auth.sendPasswordResetEmail(id); document.querySelector('.error').textContent = 'Te enviamos un correo para restablecer la contraseña.'; }
+      catch (err) {
+        document.querySelector('.error').textContent = mapError(err);
+        if (err && err.code === 'auth/invalid-credential') { showInvalidCredModal(); }
+      }
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter') login(e); });
+  </script>
+</head>
+
+<body>
+  <div class="grid">
+    <div class="card">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Los Gonzales</h1>
+          <small class="badge">Panel de acceso</small>
+        </div>
+      </div>
+      <div class="hero">
+        <div class="overlay">
+          <div>
+            <h2>¡Bienvenido!</h2>
+            <p>Ingresa para organizar tus eventos y pendientes.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">© Los Gonzales</div>
+    </div>
+
+    <div class="card">
+      <form class="form" onsubmit="login(event)">
+        <div>
+          <label for="id">Correo o usuario</label>
+          <input id="id" class="input" type="text" placeholder="tu@correo.com o usuario" autocomplete="username" />
+        </div>
+        <div class="password-wrap">
+          <label for="pass">Contraseña</label>
+          <input id="pass" class="input" type="password" placeholder="••••••••" autocomplete="current-password" />
+          <button type="button" id="btnToggle" class="toggle-pass" onclick="togglePass()">mostrar</button>
+        </div>
+        <div class="error" aria-live="polite"></div>
+        <button id="btnLogin" class="btn" type="submit">Iniciar sesión</button>
+        <div class="row">
+          <button class="btn secondary" type="button" onclick="resetPassword()">¿Olvidaste tu contraseña?</button>
+          <button class="btn secondary" type="button" onclick="window.location.href='registro.html'">Crear
+            cuenta</button>
+        </div>
+        <p class="muted">Al continuar aceptas nuestros términos y políticas.</p>
+      </form>
+    </div>
+  </div>
+
+  <div id="invalidCredModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="ic-title">
+    <div class="modal">
+      <h3 id="ic-title">Vuelve a iniciar sesión</h3>
+      <p class="muted">La credencial guardada caducó o no corresponde al proyecto actual.</p>
+      <ol>
+        <li>Haz clic en <b>Reiniciar sesión</b> para limpiar el estado y vuelve a intentar.</li>
+        <li>Verifica que todas tus páginas usen la <span class="chip">misma configuración de Firebase</span>.</li>
+        <li>Sirve la app en <span class="chip">http://localhost</span> (no <code>file://</code>), y revisa la <span
+            class="chip">hora del sistema</span>.</li>
+      </ol>
+      <div class="actions">
+        <button class="btn" type="button" onclick="resetAuthSession()">Reiniciar sesión</button>
+        <button class="btn link" type="button" onclick="closeInvalidCredModal()">Cerrar</button>
+        <span class="chip" id="ic-origin"></span>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>

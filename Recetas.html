@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
+
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recetas & Menús — Gonzales Banquetes</title>
+    <meta name="theme-color" content="#22c55e" />
+    <style>
+        :root {
+            --brand1: #0ea5e9;
+            --brand2: #22c55e;
+            --bg: #0b1220;
+            --panel: #0f172a;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --line: #1f2937;
+            --white: #fff;
+            --shadow: 0 8px 28px rgba(2, 6, 23, .45);
+            --ring: 0 0 0 3px rgba(34, 197, 94, .25), 0 8px 28px rgba(2, 6, 23, .35);
+            --row: #0e1a30;
+            --rowAlt: #0d1628;
+            --head: #0c1730;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            color: var(--text);
+            background:
+                radial-gradient(900px 500px at 0% 0%, rgba(14, 165, 233, .12), transparent 60%),
+                radial-gradient(700px 400px at 100% 0%, rgba(34, 197, 94, .10), transparent 60%),
+                linear-gradient(180deg, #020617, var(--bg));
+            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        /* Header */
+        header {
+            top: 0;
+            z-index: 1100;
+            background: linear-gradient(180deg, rgba(2, 6, 23, .9), rgba(2, 6, 23, .7));
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+        }
+
+        .menu-btn {
+            cursor: pointer;
+            user-select: none;
+            font-size: 20px;
+            padding: 4px 8px;
+            border-radius: 8px
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, .06)
+        }
+
+        .app-title {
+            margin: 0;
+            font-size: 16px;
+            letter-spacing: .3px;
+            opacity: .9
+        }
+
+        .spacer {
+            flex: 1
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+            max-width: 60vw
+        }
+
+        .user-chip img,
+        .user-chip .initials {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            display: block
+        }
+
+        .user-chip img {
+            object-fit: cover
+        }
+
+        .user-chip .initials {
+            display: none;
+            place-items: center;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: .3px;
+            background: linear-gradient(90deg, var(--brand1), var(--brand2));
+            color: #04101e
+        }
+
+        .user-chip .name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 14px
+        }
+
+        /* Sidebar */
+        .menu-container#sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, rgb(16 11 11), rgba(255, 255, 255, .05));
+            color: white;
+            position: fixed;
+            left: -260px;
+            top: 0;
+            height: 100%;
+            z-index: 1001;
+            transition: left .3s ease;
+            border-right: 1px solid var(--line);
+            border-radius: 0 15px 15px 0;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, .25)
+        }
+
+        .menu-container#sidebar.open {
+            left: 0
+        }
+
+        .sidebar {
+            padding: 20px;
+            text-align: center
+        }
+
+        .sidebar .avatar-big {
+            position: relative;
+            width: 92px;
+            height: 92px;
+            margin: 0 auto 10px auto
+        }
+
+        .sidebar img {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 6px 16px rgba(2, 6, 23, .55);
+            border: 1px solid var(--line);
+            display: block
+        }
+
+        .sb-initials {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            display: none;
+            place-items: center;
+            background: linear-gradient(90deg, var(--brand1), var(--brand2));
+            color: #04101e;
+            font-weight: 800;
+            font-size: 28px;
+            border: 1px solid var(--line);
+            box-shadow: 0 6px 16px rgba(2, 6, 23, .55)
+        }
+
+        .sidebar h3,
+        .sidebar p {
+            margin: 6px 0
+        }
+
+        .sidebar p {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .sidebar a {
+            color: white;
+            display: block;
+            margin: 12px 0;
+            text-decoration: none;
+            transition: padding-left .25s ease;
+            font-weight: 500
+        }
+
+        .sidebar a:hover {
+            padding-left: 10px
+        }
+
+        /* Scrim */
+        .scrim {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .65);
+            backdrop-filter: blur(1px);
+            display: none;
+            z-index: 1000
+        }
+
+        .scrim.show {
+            display: block
+        }
+
+        /* Layout & Cards */
+        main.container {
+            max-width: 1200px;
+            margin: 22px auto;
+            padding: 0 16px
+        }
+
+        .card {
+            position: relative;
+            background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .02));
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            padding: 18px;
+            overflow: hidden
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: 20px;
+            padding: 1px;
+            background: linear-gradient(120deg, rgba(14, 165, 233, .35), rgba(34, 197, 94, .35));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none
+        }
+
+        .hd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--line);
+            font-size: .8rem
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        @media (max-width:780px) {
+            .grid2 {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .field {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: linear-gradient(180deg, rgba(15, 23, 42, .6), rgba(15, 23, 42, .4));
+            border: 1px solid #2a3b54;
+            border-radius: 14px;
+            padding: 10px 12px 12px;
+            transition: box-shadow .2s ease, border-color .2s ease, transform .08s ease
+        }
+
+        .field:hover {
+            border-color: #34506f
+        }
+
+        .field:focus-within {
+            box-shadow: var(--ring);
+            border-color: #2563eb;
+            transform: translateY(-1px)
+        }
+
+        .label {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: .2px
+        }
+
+        .input,
+        .select,
+        .textarea {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: #354357;
+            color: var(--text);
+            padding: 8px 10px;
+            font-size: 16px;
+            border-radius: 10px
+        }
+
+        .textarea {
+            min-height: 80px;
+            resize: vertical
+        }
+
+        /* Tabla */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 6px;
+            color: var(--text)
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            background: linear-gradient(180deg, var(--head), #0c1426);
+            border-bottom: 1px solid #132033;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600
+        }
+
+        tbody td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #0f223c;
+            background: var(--row)
+        }
+
+        tbody tr:nth-child(2n) td {
+            background: var(--rowAlt)
+        }
+
+        tbody tr:hover td {
+            background: #0f2240
+        }
+
+        .mini {
+            max-width: 120px
+        }
+
+        .right {
+            text-align: right
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .btn {
+            background: linear-gradient(90deg, var(--brand2), #10b981);
+            border: 1px solid #194a2d;
+            color: #04101e;
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: var(--shadow)
+        }
+
+        .btn:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px)
+        }
+
+        .btn.alt {
+            background: linear-gradient(90deg, #60a5fa, #22d3ee);
+            border-color: #1e3a8a;
+            color: #04101e
+        }
+
+        .btn.warn {
+            background: linear-gradient(90deg, #f97316, #ef4444);
+            border-color: #7f1d1d;
+            color: #fff
+        }
+
+        .btn.ghost {
+            background: rgba(255, 255, 255, .06);
+            color: var(--text);
+            border: 1px solid var(--line)
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 4px 8px;
+            margin: 2px;
+            font-size: 12px
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px
+        }
+
+        @media (max-width:900px) {
+            .kpis {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        .kpi {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .03));
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center
+        }
+    </style>
+
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
+</head>
+
+<body>
+    <!-- Header -->
+    <header>
+        <span class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</span>
+        <h1 class="app-title">Recetas & Menús</h1>
+        <div class="spacer"></div>
+        <div class="user-chip" id="userChip" title="Cuenta">
+            <img id="topAvatar" src="imagen/usuario.png" alt="" />
+            <span id="topInitials" class="initials" aria-hidden="true"></span>
+            <span id="topName" class="name">Usuario</span>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="menu-container" id="sidebar" aria-hidden="true">
+        <div class="sidebar">
+            <div class="avatar-big">
+                <img id="profileImage" src="imagen/usuario.png" alt="Usuario" />
+                <div id="profileInitials" class="sb-initials" aria-hidden="true">US</div>
+            </div>
+            <h3 id="user-name">Nombre del Usuario</h3>
+            <p id="user-email">Correo del Usuario</p>
+            <a href="Agenda.html">Agenda</a>
+            <a href="Inventario.html">Listas Y inventario</a>
+            <a href="Recetas.html">Recetas Y Menús</a>
+            <a href="configuracion.html">Configuración</a>
+            <!-- <a href="sugerir.html">Sugerencias</a> -->
+        </div>
+    </nav>
+    <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+    <main class="container">
+        <!-- KPIs -->
+        <section class="kpis" style="margin-bottom:12px">
+            <div class="kpi">
+                <div class="muted">Recetas</div>
+                <div id="kpiRecetas" style="font-size:22px;font-weight:700">0</div>
+            </div>
+            <div class="kpi">
+                <div class="muted">Categorías</div>
+                <div id="kpiCategorias" style="font-size:22px;font-weight:700">0</div>
+            </div>
+            <div class="kpi">
+                <div class="muted">Costo prom. por porción</div>
+                <div id="kpiCosto" style="font-size:22px;font-weight:700">$0.00</div>
+            </div>
+            <div class="kpi">
+                <div class="muted">Ingredientes únicos</div>
+                <div id="kpiIngredientes" style="font-size:22px;font-weight:700">0</div>
+            </div>
+        </section>
+
+        <div class="grid2">
+            <!-- Editor de receta -->
+            <section class="card">
+                <div class="hd">
+                    <h3 style="margin:0">Editor de receta</h3>
+                    <span class="pill" id="editMode">Nueva</span>
+                </div>
+                <div class="grid2">
+                    <div class="field">
+                        <span class="label">Nombre</span>
+                        <input id="r_name" class="input" placeholder="Ej. Cochinita Pibil">
+                    </div>
+                    <div class="field">
+                        <span class="label">Categoría</span>
+                        <input id="r_cat" class="input" placeholder="Ej. Plato fuerte">
+                    </div>
+                    <div class="field">
+                        <span class="label">Rinde (porciones)</span>
+                        <input id="r_yield" type="number" min="1" class="input" value="10">
+                    </div>
+                    <div class="field">
+                        <span class="label">Tiempo aprox.</span>
+                        <input id="r_time" class="input" placeholder="Ej. 2h 30m">
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top:10px">
+                    <span class="label">Ingredientes</span>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ingrediente</th>
+                                <th class="mini">Unidad</th>
+                                <th class="mini right">Cantidad</th>
+                                <th class="mini right">Costo unit.</th>
+                                <th class="mini right">Subtotal</th>
+                                <th class="mini"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="ingBody"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td><input id="i_name" class="input" placeholder="Ej. Pierna de cerdo"></td>
+                                <td class="mini"><input id="i_unit" class="input" placeholder="kg"></td>
+                                <td class="mini right"><input id="i_qty" class="input" type="number" min="0" step="0.01"
+                                        value="1"></td>
+                                <td class="mini right"><input id="i_cost" class="input" type="number" min="0"
+                                        step="0.01" value="0"></td>
+                                <td class="mini right"><span id="i_sub" class="muted">—</span></td>
+                                <td class="mini"><button class="btn" id="btnAddIng">Agregar</button></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div class="row" style="justify-content:flex-end; margin-top:6px">
+                        <div class="tag">Costo total: <b id="totalCost">$0.00</b></div>
+                        <div class="tag">Costo por porción: <b id="costPer">$0.00</b></div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <span class="label">Preparación / Pasos</span>
+                    <textarea id="r_steps" class="textarea" placeholder="Describe los pasos…"></textarea>
+                </div>
+
+                <div class="row" style="margin-top:10px">
+                    <button class="btn" id="btnSave">Guardar receta</button>
+                    <button class="btn ghost" id="btnNew">Nueva</button>
+                    <button class="btn alt" id="btnScale">Escalar porciones</button>
+                    <button class="btn warn" id="btnDelete" style="display:none">Eliminar</button>
+                    <button class="btn ghost" id="btnExport">Exportar pdf</button>
+                    <!-- <label class="btn ghost" for="impFile">Importar pdf</label>
+                    <input id="impFile" type="file" accept="application/json" style="display:none"> -->
+                </div>
+            </section>
+
+            <!-- Recetario / búsqueda -->
+            <section class="card">
+                <div class="hd">
+                    <h3 style="margin:0">Recetario</h3>
+                    <span class="pill">Buscar & Menú</span>
+                </div>
+                <div class="field">
+                    <span class="label">Buscar</span>
+                    <input id="q" class="input" placeholder="Nombre, categoría o ingrediente…">
+                </div>
+
+                <div class="field">
+                    <span class="label">Resultados</span>
+                    <div id="list" class="muted">Sin resultados</div>
+                </div>
+
+                <div class="field">
+                    <span class="label">Armado rápido de menú</span>
+                    <div class="row">
+                        <select id="menuPicker" class="select" multiple style="min-height:120px; width:100%"></select>
+                    </div>
+                    <div class="row" style="justify-content:flex-end; margin-top:8px">
+                        <div class="tag">Costo total menú: <b id="menuCost">$0.00</b></div>
+                        <div class="tag">Recetas en menú: <b id="menuCount">0</b></div>
+                    </div>
+                    <div class="row">
+                        <button class="btn ghost" id="btnClearMenu">Limpiar menú</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // ===== Firebase =====
+        const firebaseConfig = {
+            apiKey: 'AIzaSyA-uvCMFljC55JSGkMAduYtsBGBS3UM5oU',
+            authDomain: 'anumbis-88e86.firebaseapp.com',
+            databaseURL: 'https://anumbis-88e86-default-rtdb.firebaseio.com',
+            projectId: 'anumbis-88e86',
+            storageBucket: 'anumbis-88e86.appspot.com',
+            messagingSenderId: '922274114659',
+            appId: '1:922274114659:web:e9bc734e24239e54d69c56',
+            measurementId: 'G-K3SHK9BWM2'
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // ===== Utilidades UI (sidebar / avatar) — mismas interacciones que otras páginas =====
+        const sidebar = document.getElementById('sidebar');
+        const scrim = document.getElementById('scrim');
+        const menuBtn = document.getElementById('menuBtn');
+        menuBtn.addEventListener('click', () => {
+            const open = sidebar.classList.toggle('open');
+            scrim.classList.toggle('show', open);
+            menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        scrim.addEventListener('click', () => { sidebar.classList.remove('open'); scrim.classList.remove('show'); menuBtn.setAttribute('aria-expanded', 'false'); });
+
+        // ===== Avatar / Iniciales (header + sidebar) =====
+        const topAvatar = document.getElementById('topAvatar');
+        const topInitials = document.getElementById('topInitials');
+        const topName = document.getElementById('topName');
+        const profileImage = document.getElementById('profileImage');
+        const profileInitials = document.getElementById('profileInitials');
+        const userNameEl = document.getElementById('user-name');
+        const userEmailEl = document.getElementById('user-email');
+        let currentUserName = 'Usuario';
+
+        function getInitials(name) {
+            return (name || 'Usuario').trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
+        }
+        function showTopInitials() {
+            const initials = getInitials(currentUserName);
+            topAvatar.style.display = 'none';
+            topInitials.textContent = initials;
+            topInitials.style.display = 'grid';
+        }
+        function showSidebarInitials() {
+            const initials = getInitials(currentUserName);
+            profileImage.style.display = 'none';
+            profileInitials.textContent = initials;
+            profileInitials.style.display = 'grid';
+        }
+        topAvatar.addEventListener('error', showTopInitials);
+        profileImage.addEventListener('error', showSidebarInitials);
+
+        async function applyUserUI(user) {
+            try {
+                const doc = await db.collection('usuarios').doc(user.uid).get();
+                const data = doc.exists ? doc.data() : {};
+                const name = data.nombre || data.name || user.displayName || 'Usuario';
+                const email = data.correo || data.email || user.email || 'Correo no disponible';
+                const foto = data.foto || user.photoURL || '';
+
+                currentUserName = name;
+                userNameEl.textContent = name;
+                userEmailEl.textContent = email;
+                topName.textContent = name;
+
+                if (foto) {
+                    topAvatar.src = foto;
+                    profileImage.src = foto;
+                    // Por si ya estaban visibles las iniciales de antes:
+                    topAvatar.style.display = 'block';
+                    profileImage.style.display = 'block';
+                    topInitials.style.display = 'none';
+                    profileInitials.style.display = 'none';
+                } else {
+                    showTopInitials();
+                    showSidebarInitials();
+                }
+            } catch (e) {
+                console.error('Error cargando perfil:', e);
+                showTopInitials();
+                showSidebarInitials();
+            }
+        }
+
+        // ===== Helpers Recetas =====
+        const money = v => '$' + (Number(v || 0)).toFixed(2);
+        const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+        // ===== Estado =====
+        let recipes = [];
+        let currentId = null;
+        let unsubRecipes = null;
+        const recetasCol = () => db.collection('usuarios').doc(auth.currentUser.uid).collection('recetas');
+
+        // ===== Elementos =====
+        const kpiRecetas = document.getElementById('kpiRecetas');
+        const kpiCategorias = document.getElementById('kpiCategorias');
+        const kpiCosto = document.getElementById('kpiCosto');
+        const kpiIngredientes = document.getElementById('kpiIngredientes');
+
+        const r_name = document.getElementById('r_name');
+        const r_cat = document.getElementById('r_cat');
+        const r_yield = document.getElementById('r_yield');
+        const r_time = document.getElementById('r_time');
+        const r_steps = document.getElementById('r_steps');
+        const ingBody = document.getElementById('ingBody');
+
+        const i_name = document.getElementById('i_name');
+        const i_unit = document.getElementById('i_unit');
+        const i_qty = document.getElementById('i_qty');
+        const i_cost = document.getElementById('i_cost');
+        const i_sub = document.getElementById('i_sub');
+
+        const totalCostEl = document.getElementById('totalCost');
+        const costPerEl = document.getElementById('costPer');
+
+        const q = document.getElementById('q');
+        const list = document.getElementById('list');
+
+        const menuPicker = document.getElementById('menuPicker');
+        const menuCost = document.getElementById('menuCost');
+        const menuCount = document.getElementById('menuCount');
+
+        const editMode = document.getElementById('editMode');
+        const btnAddIng = document.getElementById('btnAddIng');
+        const btnSave = document.getElementById('btnSave');
+        theBtnNew = document.getElementById('btnNew');
+        const btnScale = document.getElementById('btnScale');
+        const btnDelete = document.getElementById('btnDelete');
+        const btnExport = document.getElementById('btnExport');
+        // const impFile = document.getElementById('impFile');
+        const btnClearMenu = document.getElementById('btnClearMenu');
+
+        // ===== Exportar PDF =====
+        btnExport.addEventListener('click', () => {
+            if (!currentId) {
+                alert('No hay receta seleccionada para exportar');
+                return;
+            }
+
+            const selectedRecipe = recipes.find(recipe => recipe.id === currentId);
+            if (!selectedRecipe) {
+                alert('Receta no encontrada');
+                return;
+            }
+
+            exportRecipeToPDF(selectedRecipe);
+        });
+
+        function exportRecipeToPDF(recipe) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Título del PDF
+            doc.setFontSize(20);
+            doc.text(`Receta: ${recipe.name}`, 20, 20);
+
+            let yPosition = 30;
+
+            // Agregar los detalles de la receta
+            doc.setFontSize(14);
+            doc.text(`Categoría: ${recipe.category}`, 20, yPosition);
+            yPosition += 10;
+            doc.text(`Rinde: ${recipe.yield} porciones`, 20, yPosition);
+            yPosition += 10;
+            doc.text(`Tiempo: ${recipe.time || 'No especificado'}`, 20, yPosition);
+            yPosition += 10;
+
+            // Ingredientes
+            doc.text('Ingredientes:', 20, yPosition);
+            yPosition += 10;
+            recipe.ingredients.forEach(ingredient => {
+                doc.text(`${ingredient.qty} ${ingredient.unit} de ${ingredient.name}`, 20, yPosition);
+                yPosition += 10;
+            });
+
+            // Pasos de preparación
+            doc.text('Pasos:', 20, yPosition);
+            yPosition += 10;
+            doc.text(recipe.steps, 20, yPosition);
+
+            // Guardar el PDF con el nombre de la receta
+            doc.save(`${recipe.name}_receta.pdf`);
+        }
+
+        function renderAll() { renderKPIs(); renderSearch(); renderMenuPicker(); }
+
+        function clearForm() {
+            currentId = null;
+            editMode.textContent = 'Nueva';
+            r_name.value = ''; r_cat.value = ''; r_yield.value = 10; r_time.value = ''; r_steps.value = '';
+            ingBody.innerHTML = '';
+            updateTotals();
+            btnDelete.style.display = 'none';
+        }
+
+        function updateTotals() {
+            let total = 0;
+            [...ingBody.querySelectorAll('tr')].forEach(tr => {
+                const qty = parseFloat(tr.dataset.qty || 0);
+                const cost = parseFloat(tr.dataset.cost || 0);
+                total += qty * cost;
+                tr.querySelector('.subtotal').textContent = money(qty * cost);
+            });
+            totalCostEl.textContent = money(total);
+            const y = Math.max(1, parseFloat(r_yield.value || 1));
+            costPerEl.textContent = money(total / y);
+        }
+
+        function addIngRow(ing) {
+            const tr = document.createElement('tr');
+            tr.dataset.name = ing.name;
+            tr.dataset.unit = ing.unit;
+            tr.dataset.qty = ing.qty;
+            tr.dataset.cost = ing.cost;
+            tr.innerHTML = `
+
+        <td>${ing.name}</td>
+        <td class="mini">${ing.unit}</td>
+        <td class="mini right">${(+ing.qty).toFixed(2)}</td>
+        <td class="mini right">${money(+ing.cost)}</td>
+        <td class="mini right subtotal">—</td>
+        <td class="mini"><button class="btn warn btn-sm">✕</button></td>
+      `;
+            tr.querySelector('button').addEventListener('click', () => { tr.remove(); updateTotals(); });
+            ingBody.appendChild(tr);
+            updateTotals();
+        }
+
+        function collectRecipe() {
+            const ings = [...ingBody.querySelectorAll('tr')].map(tr => ({
+
+                name: tr.dataset.name, unit: tr.dataset.unit, qty: +tr.dataset.qty, cost: +tr.dataset.cost
+            }));
+            let total = ings.reduce((s, i) => s + i.qty * i.cost, 0);
+            const y = Math.max(1, +r_yield.value || 1);
+            return {
+                id: currentId || null,
+                name: r_name.value.trim(),
+                category: r_cat.value.trim(),
+                yield: y,
+                time: r_time.value.trim(),
+                steps: r_steps.value.trim(),
+                ingredients: ings,
+                totalCost: total,
+                costPer: total / y,
+                updatedAt: Date.now()
+            };
+        }
+
+        function loadRecipe(rec) {
+            currentId = rec.id;
+            editMode.textContent = 'Editando';
+            r_name.value = rec.name; r_cat.value = rec.category; r_yield.value = rec.yield; r_time.value = rec.time || '';
+            r_steps.value = rec.steps || '';
+            ingBody.innerHTML = ''; (rec.ingredients || []).forEach(addIngRow);
+            updateTotals();
+            btnDelete.style.display = 'inline-block';
+        }
+
+        function renderSearch() {
+            const term = (q.value || '').toLowerCase();
+            const results = recipes
+                .filter(r => !term || r.name.toLowerCase().includes(term) || (r.category || '').toLowerCase().includes(term) ||
+                    (r.ingredients || []).some(i => (i.name || '').toLowerCase().includes(term)))
+                .sort((a, b) => a.name.localeCompare(b.name));
+
+            if (!results.length) { list.innerHTML = '<div class="muted">Sin resultados</div>'; return; }
+
+            list.innerHTML = results.map(r => `
+
+        <div class="card" style="margin:8px 0; padding:12px">
+          <div class="hd">
+            <div>
+              <b>${r.name}</b> <span class="tag">${r.category || '—'}</span>
+            </div>
+            <div class="muted">Rinde ${r.yield} · ${r.time || '—'} · ${money(r.costPer)}/porción</div>
+          </div>
+          <div class="row" style="justify-content:flex-end">
+            <button class="btn ghost" data-id="${r.id}" data-act="open">Abrir</button>
+            <button class="btn warn" data-id="${r.id}" data-act="remove">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+
+            list.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const id = e.currentTarget.dataset.id;
+                    const act = e.currentTarget.dataset.act;
+                    const rec = recipes.find(r => r.id === id);
+                    if (!rec) return;
+                    if (act === 'open') { loadRecipe(rec); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+                    if (act === 'remove') {
+                        if (confirm('¿Eliminar receta?')) {
+                            await recetasCol().doc(id).delete();
+                        }
+                    }
+                });
+            });
+        }
+
+        function renderKPIs() {
+            kpiRecetas.textContent = recipes.length;
+            const cats = new Set(recipes.map(r => r.category || '').filter(Boolean));
+            kpiCategorias.textContent = cats.size;
+            const uniqueIng = new Set(recipes.flatMap(r => (r.ingredients || []).map(i => (i.name || '').trim().toLowerCase())).filter(Boolean));
+            kpiIngredientes.textContent = uniqueIng.size;
+            const avg = recipes.length ? recipes.reduce((s, r) => s + (r.costPer || 0), 0) / recipes.length : 0;
+            kpiCosto.textContent = money(avg);
+        }
+
+        function renderMenuPicker() {
+            const term = (q.value || '').toLowerCase();
+            const options = recipes
+                .filter(r => !term || r.name.toLowerCase().includes(term) || (r.category || '').toLowerCase().includes(term))
+                .sort((a, b) => a.name.localeCompare(b.name));
+            menuPicker.innerHTML = options.map(r => `<option value="${r.id}">${r.name} — ${money(r.costPer)}/porción</option>`).join('');
+
+        }
+
+        function updateMenuTotals() {
+            const ids = [...menuPicker.selectedOptions].map(o => o.value);
+            const chosen = recipes.filter(r => ids.includes(r.id));
+            menuCount.textContent = chosen.length;
+            const total = chosen.reduce((s, r) => s + (r.totalCost || 0), 0);
+            menuCost.textContent = money(total);
+        }
+
+        // ===== Eventos UI =====
+        i_qty.addEventListener('input', () => { i_sub.textContent = money((+i_qty.value || 0) * (+i_cost.value || 0)); });
+        i_cost.addEventListener('input', () => { i_sub.textContent = money((+i_qty.value || 0) * (+i_cost.value || 0)); });
+
+        document.getElementById('btnAddIng').addEventListener('click', () => {
+            if (!i_name.value.trim()) return;
+            addIngRow({ name: i_name.value.trim(), unit: i_unit.value.trim() || 'u', qty: +i_qty.value || 0, cost: +i_cost.value || 0 });
+            i_name.value = ''; i_unit.value = ''; i_qty.value = 1; i_cost.value = 0; i_sub.textContent = '—';
+        });
+
+        document.getElementById('btnSave').addEventListener('click', async () => {
+            const rec = collectRecipe();
+            if (!rec.name) { alert('Ponle nombre a la receta'); return; }
+            const { id, ...recData } = rec;
+            try {
+                if (currentId) {
+                    await recetasCol().doc(currentId).set(recData, { merge: false });
+                } else {
+                    const added = await recetasCol().add(recData);
+                    currentId = added.id;
+                }
+                alert('Receta guardada');
+                btnDelete.style.display = 'inline-block';
+                clearForm();
+            } catch (e) {
+                console.error('Error guardando:', e);
+                alert('No se pudo guardar la receta');
+            }
+        });
+
+        theBtnNew.addEventListener('click', clearForm);
+
+        btnScale.addEventListener('click', () => {
+            const cur = +r_yield.value || 1;
+            const x = +prompt('¿A cuántas porciones quieres escalar?', cur) || cur;
+            const factor = x / cur;
+            [...ingBody.querySelectorAll('tr')].forEach(tr => {
+                tr.dataset.qty = (+tr.dataset.qty) * factor;
+                tr.children[2].textContent = (+tr.dataset.qty).toFixed(2);
+            });
+            r_yield.value = x;
+            updateTotals();
+        });
+
+        btnDelete.addEventListener('click', async () => {
+            if (!currentId) return;
+            if (confirm('¿Eliminar receta actual?')) {
+                await recetasCol().doc(currentId).delete();
+                clearForm();
+            }
+        });
+
+        // ===== Suscripción a Firestore =====
+        async function attachRecipesListener() {
+            if (unsubRecipes) unsubRecipes();
+            unsubRecipes = recetasCol().orderBy('name').onSnapshot(snap => {
+                recipes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAll();
+            }, (e) => console.error('onSnapshot error:', e));
+        }
+
+        // ===== Arranque con Auth =====
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                alert('Inicia sesión para usar Recetas.');
+                // Si tienes una página de login, puedes redirigir: location.href = 'login.html';
+                return;
+            }
+            await applyUserUI(user);
+            attachRecipesListener();
+            clearForm(); // prepara formulario en modo "Nueva"
+        });
+    </script>
+
+
+    import Chart from 'chart.js';
+
+    // Datos de ejemplo para las recetas
+    const recetaData = [
+    { nombre: 'Cochinita Pibil', costoTotal: 50.35 },
+    { nombre: 'Tacos al Pastor', costoTotal: 40.75 },
+    { nombre: 'Enchiladas', costoTotal: 30.50 },
+    ];
+
+    // Crear el gráfico de barras
+    const ctx = document.getElementById('recetasChart').getContext('2d');
+    const recetasChart = new Chart(ctx, {
+    type: 'bar', // Tipo de gráfico (barras)
+    data: {
+    labels: recetaData.map(receta => receta.nombre), // Nombres de las recetas
+    datasets: [{
+    label: 'Costo Total de las Recetas',
+    data: recetaData.map(receta => receta.costoTotal), // Costos de las recetas
+    backgroundColor: 'rgba(54, 162, 235, 0.2)', // Color de las barras
+    borderColor: 'rgba(54, 162, 235, 1)',
+    borderWidth: 1
+    }]
+    },
+    options: {
+    scales: {
+    y: {
+    beginAtZero: true // Comenzar el eje Y en 0
+    }
+    },
+    responsive: true, // Hacer el gráfico responsivo
+    plugins: {
+    tooltip: {
+    enabled: true // Activar los tooltips para mostrar más detalles
+    }
+    }
+    }
+    });
+
+
+
+
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#22c55e" />
+  <title>Los Gonzales · Crear cuenta</title>
+
+  <style>
+    :root {
+      --bg1: #0ea5e9;
+      --bg2: #22c55e;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #22d3ee;
+      --danger: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      display: grid;
+      place-items: center;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 0% 0%, #0ea5e933, transparent 60%),
+        radial-gradient(1200px 600px at 100% 0%, #22c55e33, transparent 60%),
+        linear-gradient(135deg, #020617, #0b1220);
+      overflow: hidden;
+    }
+
+    .grid {
+      position: relative;
+      width: min(980px, 95vw);
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 22px;
+      padding: 22px
+    }
+
+    @media (max-width:860px) {
+      .grid {
+        grid-template-columns: 1fr;
+        height: 100%;
+        gap: 16px;
+        padding: 16px
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .08));
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, .35), inset 0 1px 0 rgba(255, 255, 255, .06);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 22px
+    }
+
+    .brand .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: conic-gradient(from 220deg, var(--bg1), var(--bg2));
+      box-shadow: 0 8px 24px rgba(14, 165, 233, .5);
+      animation: spin 8s linear infinite
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0)
+      }
+
+      100% {
+        transform: rotate(360deg)
+      }
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: .5px
+    }
+
+    .brand small {
+      color: var(--muted)
+    }
+
+    .hero {
+      min-height: 420px;
+      background: linear-gradient(160deg, rgba(34, 211, 238, .12), transparent 40%), url('img/registro.jpg') center/cover no-repeat;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, .12);
+    }
+
+    .hero .overlay {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(2, 6, 23, .0), rgba(2, 6, 23, .55));
+      display: flex;
+      align-items: flex-end;
+      padding: 22px
+    }
+
+    .hero h2 {
+      margin: 0 0 6px 0
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted)
+    }
+
+    .form {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    label {
+      font-size: 14px;
+      color: #e2e8f0
+    }
+
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(2, 6, 23, .6);
+      color: var(--text);
+      outline: none;
+      transition: border .2s ease, box-shadow .2s ease
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, .15)
+    }
+
+    .password-wrap {
+      position: relative
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 8px
+    }
+
+    .toggle-pass:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 16px;
+      color: #04101e;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 16px;
+      background: linear-gradient(90deg, var(--bg1), var(--bg2));
+      box-shadow: 0 10px 20px rgba(14, 165, 233, .25);
+      transition: transform .08s ease, filter .2s ease
+    }
+
+    .btn:hover {
+      filter: brightness(1.05)
+    }
+
+    .btn:active {
+      transform: translateY(1px)
+    }
+
+    .btn.secondary {
+      background: linear-gradient(90deg, #a78bfa, #22d3ee);
+      color: #0b1220
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 14px;
+      min-height: 18px
+    }
+
+    .footer {
+      padding: 16px 22px;
+      color: #94a3b8;
+      font-size: 12px
+    }
+
+    .meter {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .12);
+      overflow: hidden
+    }
+
+    .meter>div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f97316, #22c55e);
+      transition: width .25s ease
+    }
+
+    .terms {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #cbd5e1
+    }
+
+    /* Modales de ayuda */
+    .modal-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, .6);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999
+    }
+
+    .modal {
+      width: min(720px, 92vw);
+      background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .08));
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, .45);
+      padding: 18px 18px
+    }
+
+    .modal h3 {
+      margin: 4px 0 8px 0
+    }
+
+    .modal ol {
+      margin: 6px 0 0 18px
+    }
+
+    .modal .actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .15);
+      color: #e2e8f0;
+      font-size: 12px
+    }
+
+    .btn.link {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, .2);
+      color: #e2e8f0
+    }
+  </style>
+
+  <!-- Firebase Compat (orden correcto) -->
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
+  <script>
+    // Config igual a tu proyecto
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-uvCMFljC55JSGkMAduYtsBGBS3UM5oU",
+      authDomain: "anumbis-88e86.firebaseapp.com",
+      databaseURL: "https://anumbis-88e86-default-rtdb.firebaseio.com",
+      projectId: "anumbis-88e86",
+      storageBucket: "anumbis-88e86.firebasestorage.app",
+      messagingSenderId: "922274114659",
+      appId: "1:922274114659:web:e9bc734e24239e54d69c56",
+      measurementId: "G-K3SHK9BWM2"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Utils
+    const $ = (s) => document.querySelector(s);
+    function mapError(err) {
+      const code = err && err.code || '';
+      const m = {
+        'auth/email-already-in-use': 'Ese correo ya está en uso.',
+        'auth/invalid-email': 'Correo inválido.',
+        'auth/weak-password': 'La contraseña es muy débil (mínimo 6).',
+        'auth/network-request-failed': 'Sin conexión. Revisa tu internet.',
+        'auth/operation-not-allowed': 'El método de acceso está deshabilitado en tu proyecto. Actívalo en Firebase Console → Authentication → Sign-in method.',
+        'auth/invalid-credential': 'La credencial no es válida o expiró. Vuelve a iniciar sesión.'
+      };
+      return m[code] || (err && err.message) || 'Error desconocido.';
+    }
+    function strength(p) { let s = 0; if (p.length >= 8) s++; if (/[A-Z]/.test(p)) s++; if (/[a-z]/.test(p)) s++; if (/[0-9]/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return Math.min(100, s * 20); }
+    function updateMeter() { $('#meterFill').style.width = strength($('#pass').value) + '%'; }
+    function togglePass(id, btnId) { const i = document.getElementById(id); i.type = (i.type === 'password') ? 'text' : 'password'; document.getElementById(btnId).textContent = (i.type === 'password') ? 'mostrar' : 'ocultar'; }
+
+    // Modales de ayuda
+    function showProvModal() {
+      const scrim = document.getElementById('providerDisabled'); if (!scrim) return;
+      document.getElementById('originInfo').textContent = 'Origen: ' + location.origin + (location.protocol === 'file:' ? ' (sirve el sitio en http://localhost para que Auth persista)' : '');
+      scrim.style.display = 'flex';
+    }
+    function closeProvModal() { const s = document.getElementById('providerDisabled'); if (s) s.style.display = 'none'; }
+
+    function showInvalidCredModal() {
+      const s = document.getElementById('invalidCredModal'); if (!s) return;
+      document.getElementById('ic-origin').textContent = 'Origen: ' + location.origin + (location.protocol === 'file:' ? ' (sirve en http://localhost)' : '');
+      s.style.display = 'flex';
+    }
+    function closeInvalidCredModal() { const s = document.getElementById('invalidCredModal'); if (s) s.style.display = 'none'; }
+    async function resetAuthSession() {
+      try { await auth.signOut(); } catch (e) { }
+      try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('firebase:')) { try { localStorage.removeItem(k); } catch (e) { } }
+        }
+        localStorage.removeItem('user');
+      } catch (e) { }
+      closeInvalidCredModal();
+      const errBox = document.querySelector('.error'); if (errBox) errBox.textContent = 'Sesión reiniciada. Intenta nuevamente.';
+    }
+
+    async function register(ev) {
+      ev && ev.preventDefault();
+      document.querySelector('.error').textContent = '';
+
+      const nombre = $('#name').value.trim();
+      const correo = $('#email').value.trim();
+      const pass = $('#pass').value;
+      const pass2 = $('#pass2').value;
+      const foto = $('#photo').value.trim();
+      const okTerms = $('#terms').checked;
+
+      if (!nombre) { document.querySelector('.error').textContent = 'Escribe tu nombre.'; return; }
+      if (!correo) { document.querySelector('.error').textContent = 'Escribe tu correo.'; return; }
+      if (!pass || pass.length < 6) { document.querySelector('.error').textContent = 'La contraseña debe tener al menos 6 caracteres.'; return; }
+      if (pass !== pass2) { document.querySelector('.error').textContent = 'Las contraseñas no coinciden.'; return; }
+      if (!okTerms) { document.querySelector('.error').textContent = 'Debes aceptar los términos.'; return; }
+
+      try {
+        await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+
+        // Preflight: ¿el proveedor password está habilitado?
+        const methods = await auth.fetchSignInMethodsForEmail(correo);
+        if (methods.length > 0 && !methods.includes('password')) {
+          throw { code: 'auth/operation-not-allowed' };
+        }
+
+        // Crear usuario
+        const { user } = await auth.createUserWithEmailAndPassword(correo, pass);
+
+        // Perfil visible en Auth
+        try { await user.updateProfile({ displayName: nombre, photoURL: foto || null }); } catch (e) {/* no crítico */ }
+
+        // Documento en Firestore
+        const ref = db.collection('usuarios').doc(user.uid);
+        await ref.set({
+          nombre,
+          correo,
+          correoLower: correo.toLowerCase(),
+          foto: (foto || user.photoURL || ''),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          provider: user.providerData && user.providerData[0] ? user.providerData[0].providerId : 'password'
+        }, { merge: true });
+
+        // Guarda en localStorage para compat con otras vistas
+        localStorage.setItem('user', JSON.stringify({
+          uid: user.uid, nombre, correo, foto: (foto || user.photoURL || '')
+        }));
+
+        // Redirige a Agenda
+        window.location.href = 'Agenda.html';
+      } catch (err) {
+        document.querySelector('.error').textContent = mapError(err);
+        if (err && err.code === 'auth/operation-not-allowed') showProvModal();
+        if (err && err.code === 'auth/invalid-credential') showInvalidCredModal();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Enter') register(e); });
+  </script>
+</head>
+
+<body>
+  <div class="grid">
+    <div class="card">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Los Gonzales</h1>
+          <small class="badge">Crea tu cuenta</small>
+        </div>
+      </div>
+      <div class="hero">
+        <div class="overlay">
+          <div>
+            <h2>¡Únete a Los Gonzales!</h2>
+            <p>Organiza tus eventos, tareas y contactos en un solo lugar.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">© Los Gonzales</div>
+    </div>
+
+    <div class="card">
+      <form class="form" onsubmit="register(event)">
+        <div>
+          <label for="name">Nombre completo</label>
+          <input id="name" class="input" type="text" placeholder="Tu nombre" autocomplete="name" />
+        </div>
+        <div>
+          <label for="email">Correo</label>
+          <input id="email" class="input" type="email" placeholder="tu@correo.com" autocomplete="email" />
+        </div>
+        <div class="password-wrap">
+          <label for="pass">Contraseña</label>
+          <input id="pass" class="input" type="password" placeholder="••••••••" autocomplete="new-password"
+            oninput="updateMeter()" />
+          <button type="button" id="btnToggle1" class="toggle-pass"
+            onclick="togglePass('pass','btnToggle1')">mostrar</button>
+        </div>
+        <div class="meter">
+          <div id="meterFill"></div>
+        </div>
+        <div class="password-wrap">
+          <label for="pass2">Confirmar contraseña</label>
+          <input id="pass2" class="input" type="password" placeholder="••••••••" autocomplete="new-password" />
+          <button type="button" id="btnToggle2" class="toggle-pass"
+            onclick="togglePass('pass2','btnToggle2')">mostrar</button>
+        </div>
+        <div>
+          <label for="photo">URL de foto (opcional)</label>
+          <input id="photo" class="input" type="url" placeholder="https://..." />
+        </div>
+        <label class="terms">
+          <input id="terms" type="checkbox" /> Acepto los términos y políticas
+        </label>
+        <div class="error" aria-live="polite"></div>
+        <button class="btn" type="submit">Crear cuenta</button>
+        <div class="row">
+          <button class="btn secondary" type="button" onclick="window.location.href='index.html'">¿Ya tienes cuenta?
+            Inicia sesión</button>
+        </div>
+        <p class="muted">Usamos tu correo para el acceso y comunicación relacionada a tus eventos.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: proveedor deshabilitado -->
+  <div id="providerDisabled" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="prov-title">
+    <div class="modal">
+      <h3 id="prov-title">Habilita el proveedor Email/Password</h3>
+      <p class="muted">Para poder crear cuenta, debes activar este método en tu proyecto de Firebase.</p>
+      <ol>
+        <li>Ve a <span class="chip">Firebase Console → Authentication → Sign-in method</span></li>
+        <li>Activa <b>Email/Password</b> y guarda.</li>
+        <li>En <span class="chip">Authentication → Settings → Authorized domains</span> agrega <b>localhost</b> (y tu
+          dominio real).</li>
+        <li>Recarga esta página e intenta otra vez.</li>
+      </ol>
+      <div class="actions">
+        <button class="btn" type="button" onclick="window.open('https://console.firebase.google.com/','_blank')">Abrir
+          Firebase Console</button>
+        <button class="btn link" type="button" onclick="closeProvModal()">Cerrar</button>
+        <span class="chip" id="originInfo"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: credencial inválida -->
+  <div id="invalidCredModal" class="modal-scrim" role="dialog" aria-modal="true" aria-labelledby="ic-title">
+    <div class="modal">
+      <h3 id="ic-title">Vuelve a iniciar sesión</h3>
+      <p class="muted">La credencial guardada caducó o no corresponde al proyecto actual.</p>
+      <ol>
+        <li><b>Reinicia la sesión</b> para limpiar el estado y vuelve a intentar.</li>
+        <li>Verifica que todas tus páginas usen la <span class="chip">misma configuración de Firebase</span>.</li>
+        <li>Sirve la app en <span class="chip">http://localhost</span> (no <code>file://</code>) y revisa la <span
+            class="chip">hora del sistema</span>.</li>
+      </ol>
+      <div class="actions">
+        <button class="btn" type="button" onclick="resetAuthSession()">Reiniciar sesión</button>
+        <button class="btn link" type="button" onclick="closeInvalidCredModal()">Cerrar</button>
+        <span class="chip" id="ic-origin"></span>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

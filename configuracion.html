@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Los Gonzales · Configuración</title>
+  <meta name="theme-color" content="#22c55e" />
+  <style>
+    :root {
+      --brand1: #0ea5e9;
+      --brand2: #22c55e;
+      --bg: #0b1220;
+      --panel: #0f172a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --line: #1f2937;
+      --shadow: 0 4px 18px rgba(2, 6, 23, .35);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 0% 0%, rgba(14, 165, 233, .15), transparent 60%),
+        radial-gradient(700px 400px at 100% 0%, rgba(34, 197, 94, .12), transparent 60%),
+        linear-gradient(180deg, #020617, #0b1220);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    /* Header (diseño actual) */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(180deg, rgba(2, 6, 23, .9), rgba(2, 6, 23, .7));
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+    }
+
+    .menu-btn {
+      cursor: pointer;
+      user-select: none;
+      font-size: 20px;
+      padding: 4px 8px;
+      border-radius: 8px
+    }
+
+    .menu-btn:hover {
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: .3px;
+      opacity: .9
+    }
+
+    .spacer {
+      flex: 1
+    }
+
+    /* User chip (diseño actual) */
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      max-width: 60vw;
+    }
+
+    .user-chip img,
+    .user-chip .initials {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      display: block;
+    }
+
+    .user-chip img {
+      object-fit: cover
+    }
+
+    .user-chip .initials {
+      display: none;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: .3px;
+      background: linear-gradient(90deg, var(--brand1), var(--brand2));
+      color: #04101e;
+    }
+
+    .user-chip .name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 14px
+    }
+
+    /* Sidebar (diseño actual; siempre oculto hasta abrir) */
+    .menu-container#sidebar {
+      width: 250px;
+      background: linear-gradient(180deg, rgb(16 11 11), rgba(255, 255, 255, .05));
+      color: white;
+      position: fixed;
+      left: -250px;
+      top: 0;
+      height: 100%;
+      z-index: 1001;
+      transition: left .3s ease;
+      border-right: 1px solid var(--line);
+    }
+
+    .menu-container#sidebar.open {
+      left: 0
+    }
+
+    .sidebar {
+      padding: 20px;
+      text-align: center
+    }
+
+    .sidebar .avatar-big {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 8px auto
+    }
+
+    .sidebar img {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, .6);
+      border: 1px solid var(--line)
+    }
+
+    .sb-initials {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      display: none;
+      place-items: center;
+      background: linear-gradient(90deg, var(--brand1), var(--brand2));
+      color: #04101e;
+      font-weight: 800;
+      font-size: 28px;
+      border: 1px solid var(--line);
+      box-shadow: 0 6px 18px rgba(2, 6, 23, .6);
+    }
+
+    .sidebar h3,
+    .sidebar p {
+      margin: 6px 0
+    }
+
+    .sidebar p {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .sidebar a {
+      color: white;
+      display: block;
+      margin: 12px 0;
+      text-decoration: none;
+      transition: padding-left .25s ease;
+      font-weight: 500
+    }
+
+    .sidebar a:hover {
+      padding-left: 10px
+    }
+
+    /* Layout */
+    .container {
+      display: flex
+    }
+
+    .content {
+      margin-left: 0;
+      width: 100%
+    }
+
+    .grid {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      gap: 16px
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .02));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px
+    }
+
+    .title {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: .3px
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .04);
+      font-size: 12px
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .row-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px
+    }
+
+    @media (max-width:620px) {
+      .row {
+        grid-template-columns: 1fr
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      outline: none;
+      background: rgba(0, 0, 0, .25);
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .06);
+      color: var(--text);
+      cursor: pointer
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05)
+    }
+
+    .btn.link {
+      background: transparent
+    }
+
+    .btn.danger {
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      color: #fff
+    }
+
+    .avatar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px
+    }
+
+    .avatar {
+      position: relative
+    }
+
+    .avatar img {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--line)
+    }
+
+    .avatar .badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: linear-gradient(90deg, var(--brand1), var(--brand2));
+      color: #04101e;
+      border: 1px solid var(--line);
+      padding: 4px 6px;
+      border-radius: 999px;
+      font-size: 11px
+    }
+
+    .alert {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      display: none
+    }
+
+    .alert.ok {
+      background: rgba(16, 185, 129, .15)
+    }
+
+    .alert.err {
+      background: rgba(239, 68, 68, .15)
+    }
+
+    /* Scrim del menú (estilo oscuro) */
+    .scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .80);
+      backdrop-filter: blur(1px);
+      display: none;
+      z-index: 1000;
+    }
+
+    .scrim.show {
+      display: block;
+    }
+  </style>
+
+  <!-- Firebase Compat (orden correcto) -->
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-storage-compat.js"></script>
+</head>
+
+<body>
+  <header>
+    <!-- Botón que sirve para abrir y cerrar. Cambia de ☰ a ✕ como en Agenda -->
+    <span class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</span>
+    <h1 class="app-title">Configuración</h1>
+    <div class="spacer"></div>
+
+    <!-- Chip de usuario -->
+    <div class="user-chip" id="userChip" title="Cuenta">
+      <img id="topAvatar" src="imagen/usuario.png" alt="" />
+      <span id="topInitials" class="initials" aria-hidden="true"></span>
+      <span id="topName" class="name">Usuario</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Sidebar (oculto por defecto siempre, como Agenda) -->
+    <div class="menu-container" id="sidebar" aria-hidden="true">
+      <div class="sidebar">
+        <div class="avatar-big">
+          <img id="profileImage" src="imagen/usuario.png" alt="Usuario" />
+          <div id="profileInitials" class="sb-initials" aria-hidden="true">US</div>
+        </div>
+        <h3 id="user-name">Usuario</h3>
+        <p id="user-email" class="muted">correo@ejemplo.com</p>
+        <a href="#" onclick="navigate('Agenda')">Agenda</a>
+        <a href="#" onclick="navigate('Inventario')">Listas y Inventario</a>
+        <a href="#" onclick="navigate('configuracion')">Configuración</a>
+        <!-- <a href="#" onclick="navigate('sugerir')">Sugerencias</a> -->
+      </div>
+    </div>
+    <!-- Scrim del menú -->
+    <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+    <!-- Contenido -->
+    <div class="content">
+      <div class="grid">
+        <!-- Perfil -->
+        <div class="card">
+          <div class="hd">
+            <h3 class="title">Perfil</h3>
+            <span class="pill">Los Gonzales</span>
+          </div>
+          <div class="row-1">
+            <div class="avatar-wrap">
+              <div class="avatar">
+                <img id="avatarPreview" src="imagen/usuario.png" alt="Avatar">
+                <span class="badge">Foto</span>
+              </div>
+              <div>
+                <label for="fileAvatar">Actualizar foto</label>
+                <input id="fileAvatar" type="file" accept="image/*" class="input">
+                <div class="hint">Se recomienda una imagen cuadrada (1:1).</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Nombre</label>
+                <input id="inpNombre" class="input" placeholder="Tu nombre" autocomplete="name" />
+              </div>
+              <div>
+                <label>Apellido</label>
+                <input id="inpApellido" class="input" placeholder="Tu apellido" autocomplete="family-name" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Correo</label>
+                <input id="inpCorreo" class="input" type="email" placeholder="tu@correo.com" autocomplete="email" />
+                <div class="hint">Cambiar el correo puede requerir volver a iniciar sesión.</div>
+              </div>
+              <div>
+                <label>Universidad</label>
+                <input id="inpUni" class="input" placeholder="Universidad" />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Área de estudio</label>
+                <input id="inpArea" class="input" placeholder="Área" />
+              </div>
+              <div style="display:flex; align-items:flex-end; gap:8px">
+                <button class="btn" id="btnGuardarPerfil">Guardar cambios</button>
+                <button class="btn link" id="btnRevertir">Revertir</button>
+              </div>
+            </div>
+
+            <div id="alertPerfil" class="alert" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Seguridad -->
+        <div class="card">
+          <div class="hd">
+            <h3 class="title">Seguridad</h3>
+            <span class="pill">Cuenta</span>
+          </div>
+          <div class="row-1">
+            <div class="row">
+              <div>
+                <label>Nueva contraseña</label>
+                <input id="inpPass1" class="input" type="password" placeholder="••••••••" />
+              </div>
+              <div>
+                <label>Repetir contraseña</label>
+                <input id="inpPass2" class="input" type="password" placeholder="••••••••" />
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap">
+              <button class="btn" id="btnActualizarPass">Actualizar contraseña</button>
+              <button class="btn link" id="btnCerrarSesion">Cerrar sesión</button>
+              <button class="btn danger" onclick="navigate('eliminar')">Eliminar cuenta</button>
+            </div>
+            <div id="alertSeg" class="alert" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === Firebase ===
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-uvCMFljC55JSGkMAduYtsBGBS3UM5oU",
+      authDomain: "anumbis-88e86.firebaseapp.com",
+      databaseURL: "https://anumbis-88e86-default-rtdb.firebaseio.com",
+      projectId: "anumbis-88e86",
+      storageBucket: "anumbis-88e86.firebasestorage.app",
+      messagingSenderId: "922274114659",
+      appId: "1:922274114659:web:e9bc734e24239e54d69c56",
+      measurementId: "G-K3SHK9BWM2"
+    };
+    if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const storage = firebase.storage();
+
+    // === Navegación simple ===
+    function navigate(key) {
+      const map = {
+        Agenda: "Agenda.html",
+        Inventario: "inventario.html",
+        notas: "notas.html",
+        materias: "materias.html",
+        configuracion: "configuracion.html",
+        sugerir: "sugerencias.html",
+        eliminar: "eliminar-cuenta.html"
+      };
+      window.location.href = map[key] || "index.html";
+    }
+
+    // === LÓGICA DE MENÚ tipo Agenda ===
+    const sidebar = document.getElementById('sidebar');
+    const scrim = document.getElementById('scrim');
+    const menuBtn = document.getElementById('menuBtn');
+
+    function openMenu() {
+      sidebar.classList.add('open');
+      sidebar.setAttribute('aria-hidden', 'false');
+      scrim.classList.add('show');
+      scrim.setAttribute('aria-hidden', 'false');
+      menuBtn.textContent = '✕';
+      menuBtn.setAttribute('aria-label', 'Cerrar menú');
+      menuBtn.setAttribute('aria-expanded', 'true');
+    }
+    function closeMenu() {
+      sidebar.classList.remove('open');
+      sidebar.setAttribute('aria-hidden', 'true');
+      scrim.classList.remove('show');
+      scrim.setAttribute('aria-hidden', 'true');
+      menuBtn.textContent = '☰';
+      menuBtn.setAttribute('aria-label', 'Abrir menú');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+    function toggleMenu() { sidebar.classList.contains('open') ? closeMenu() : openMenu(); }
+
+    // oculto por defecto como en Agenda
+    closeMenu();
+
+    menuBtn.addEventListener('click', toggleMenu);
+    scrim.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+    // === Utilidades ===
+    function showAlert(id, msg, ok = true) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('ok', 'err');
+      el.classList.add(ok ? 'ok' : 'err');
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none' }, 6000);
+    }
+    function getInitials(name) {
+      const initials = (name || 'U').trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+      return initials || 'U';
+    }
+
+    // === Sincronización usuario (con fallback a iniciales en header y sidebar) ===
+    function applyUserSidebar(info = {}) {
+      const name = info.nombre || info.displayName || 'Usuario';
+      const mail = info.correo || info.email || '';
+      const pic = info.foto || info.photoURL || localStorage.getItem('profileImage') || '';
+
+      // Sidebar
+      const imgEl = document.getElementById('profileImage');
+      const inits = document.getElementById('profileInitials');
+      const nmEl = document.getElementById('user-name');
+      const emEl = document.getElementById('user-email');
+      if (nmEl) nmEl.textContent = name;
+      if (emEl) emEl.textContent = mail || '';
+
+      function showSbInitials() {
+        if (imgEl) { imgEl.style.display = 'none'; }
+        if (inits) {
+          inits.textContent = getInitials(name);
+          inits.style.display = 'grid';
+        }
+      }
+      function showSbImage(url) {
+        if (imgEl) {
+          imgEl.style.display = 'block';
+          imgEl.src = url || 'imagen/usuario.png';
+          imgEl.onerror = showSbInitials;
+        }
+        if (inits) { inits.style.display = 'none'; }
+      }
+      if (pic) { showSbImage(pic); } else { showSbInitials(); }
+
+      // Header chip
+      const topName = document.getElementById('topName');
+      const topAvatar = document.getElementById('topAvatar');
+      const topInitials = document.getElementById('topInitials');
+      if (topName) topName.textContent = name;
+
+      function showTopInitials() {
+        if (topAvatar) { topAvatar.style.display = 'none'; }
+        if (topInitials) {
+          topInitials.textContent = getInitials(name);
+          topInitials.style.display = 'grid';
+        }
+      }
+      function showTopImage(url) {
+        if (topAvatar) {
+          topAvatar.style.display = 'block';
+          topAvatar.src = url || 'imagen/usuario.png';
+          topAvatar.onerror = showTopInitials;
+        }
+        if (topInitials) { topInitials.style.display = 'none'; }
+      }
+      if (pic) { showTopImage(pic); } else { showTopInitials(); }
+
+      // Preview del formulario
+      const ap = document.getElementById('avatarPreview');
+      if (ap) {
+        ap.src = pic || 'imagen/usuario.png';
+        ap.onerror = () => { ap.src = 'imagen/usuario.png'; };
+      }
+    }
+
+    // Carga inicial de perfil
+    let unsubscribeProfile = null;
+    auth.onAuthStateChanged(user => {
+      if (unsubscribeProfile) { try { unsubscribeProfile(); } catch (e) { } }
+      if (user) {
+        applyUserSidebar({ displayName: user.displayName, email: user.email, photoURL: user.photoURL });
+        const uid = user.uid;
+        unsubscribeProfile = db.collection('usuarios').doc(uid).onSnapshot(snap => {
+          const d = snap.exists ? (snap.data() || {}) : {};
+          document.getElementById('inpNombre').value = d.nombre || user.displayName || '';
+          document.getElementById('inpApellido').value = d.apellido || '';
+          document.getElementById('inpCorreo').value = d.correo || user.email || '';
+          document.getElementById('inpUni').value = d.universidad || '';
+          document.getElementById('inpArea').value = d.area || '';
+          document.getElementById('avatarPreview').src = d.foto || user.photoURL || 'imagen/usuario.png';
+
+          applyUserSidebar({ nombre: d.nombre, correo: d.correo, foto: d.foto, displayName: user.displayName, email: user.email, photoURL: user.photoURL });
+
+          localStorage.setItem('user', JSON.stringify({
+            uid: uid,
+            nombre: d.nombre || user.displayName || 'Usuario',
+            correo: d.correo || user.email || '',
+            foto: d.foto || user.photoURL || ''
+          }));
+          if (d.foto) { localStorage.setItem('profileImage', d.foto); }
+        }, err => console.error('perfil onSnapshot', err));
+      } else {
+        try {
+          const u = JSON.parse(localStorage.getItem('user') || 'null');
+          if (u && u.uid) { applyUserSidebar(u); }
+          else { window.location.href = 'index.html'; }
+        } catch (e) { window.location.href = 'index.html'; }
+      }
+    });
+
+    // Subir avatar
+    async function uploadAvatar(uid, file) {
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const ref = firebase.storage().ref().child(`avatars/${uid}.${ext}`);
+      await ref.put(file);
+      const url = await ref.getDownloadURL();
+      return url;
+    }
+
+    // Guardar perfil
+    document.getElementById('btnGuardarPerfil').addEventListener('click', async () => {
+      const u = auth.currentUser;
+      if (!u) { showAlert('alertPerfil', 'No hay sesión.', false); return; }
+
+      const nombre = document.getElementById('inpNombre').value.trim();
+      const apellido = document.getElementById('inpApellido').value.trim();
+      const correo = document.getElementById('inpCorreo').value.trim();
+      const uni = document.getElementById('inpUni').value.trim();
+      const area = document.getElementById('inpArea').value.trim();
+      const file = document.getElementById('fileAvatar').files[0] || null;
+
+      try {
+        let photoURL = u.photoURL || null;
+        if (file) { photoURL = await uploadAvatar(u.uid, file); }
+
+        const profile = { displayName: (nombre || u.displayName || 'Usuario'), photoURL: photoURL || null };
+        try { await u.updateProfile(profile); } catch (_) { }
+
+        if (correo && correo !== u.email) {
+          try { await u.updateEmail(correo); }
+          catch (err) { console.warn('updateEmail', err); showAlert('alertPerfil', (err && err.message) || 'Error', false); }
+        }
+
+        await db.collection('usuarios').doc(u.uid).set({
+          nombre: nombre || u.displayName || '',
+          apellido: apellido || '',
+          correo: correo || u.email || '',
+          universidad: uni || '',
+          area: area || '',
+          foto: photoURL || ''
+        }, { merge: true });
+
+        applyUserSidebar({ nombre: nombre, correo: correo, foto: photoURL, displayName: u.displayName, email: u.email, photoURL: photoURL });
+        localStorage.setItem('profileImage', photoURL || '');
+        showAlert('alertPerfil', 'Perfil actualizado correctamente.', true);
+        document.getElementById('fileAvatar').value = '';
+      } catch (err) {
+        console.error(err);
+        showAlert('alertPerfil', (err && err.message) || 'Ocurrió un error.', false);
+      }
+    });
+
+    // Revertir
+    document.getElementById('btnRevertir').addEventListener('click', () => {
+      const u = auth.currentUser; if (!u) return;
+      db.collection('usuarios').doc(u.uid).get().then(s => {
+        const d = s.exists ? (s.data() || {}) : {};
+        document.getElementById('inpNombre').value = d.nombre || u.displayName || '';
+        document.getElementById('inpApellido').value = d.apellido || '';
+        document.getElementById('inpCorreo').value = d.correo || u.email || '';
+        document.getElementById('inpUni').value = d.universidad || '';
+        document.getElementById('inpArea').value = d.area || '';
+        document.getElementById('avatarPreview').src = d.foto || u.photoURL || 'imagen/usuario.png';
+      });
+    });
+
+    // Seguridad
+    document.getElementById('btnActualizarPass').addEventListener('click', async () => {
+      const u = auth.currentUser;
+      if (!u) { showAlert('alertSeg', 'No hay sesión.', false); return; }
+      const p1 = document.getElementById('inpPass1').value;
+      const p2 = document.getElementById('inpPass2').value;
+      if (!p1 || p1.length < 6) { showAlert('alertSeg', 'La contraseña debe tener al menos 6 caracteres.', false); return; }
+      if (p1 !== p2) { showAlert('alertSeg', 'Las contraseñas no coinciden.', false); return; }
+      try {
+        await u.updatePassword(p1);
+        showAlert('alertSeg', 'Contraseña actualizada.', true);
+        document.getElementById('inpPass1').value = '';
+        document.getElementById('inpPass2').value = '';
+      } catch (err) {
+        showAlert('alertSeg', (err && err.message) || 'Ocurrió un error.', false);
+      }
+    });
+    document.getElementById('btnCerrarSesion').addEventListener('click', async () => {
+      try {
+        await auth.signOut();
+        localStorage.removeItem('user');
+        window.location.href = 'index.html';
+      } catch (e) { }
+    });
+  </script>
+</body>
+
+</html>
